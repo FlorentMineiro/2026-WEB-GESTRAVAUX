@@ -1,12 +1,12 @@
 services:
   database:
-    container_name: immosync-db # Nom plus parlant
+    container_name: immosync-db
     image: mariadb:10.11.2
     ports:
       - "3306:3306"
     restart: always
     environment:
-      MYSQL_DATABASE: immosync_db # Nom de la BDD à utiliser dans le .env
+      MYSQL_DATABASE: immosync_db
       MYSQL_ALLOW_EMPTY_PASSWORD: 'no'
       MYSQL_ROOT_PASSWORD: root
     volumes:
@@ -15,7 +15,7 @@ services:
       - immosync_network
 
   phpmyadmin:
-    container_name: immosync-pma # Nom plus parlant
+    container_name: immosync-pma
     image: phpmyadmin/phpmyadmin
     ports:
       - "8082:80"
