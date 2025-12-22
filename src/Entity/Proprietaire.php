@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ProprietaireRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -10,9 +12,27 @@ use Doctrine\ORM\Mapping as ORM;
 class Proprietaire
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: "id_proprietaire")]
+    private ?int $id_Proprietaire = null;
+
+    /**
+     * @param Collection $chantiers
+     * @param Collection $biens
+     */
+    public function __construct()
+    {
+        $this->chantiers = new ArrayCollection();
+        $this->biens = new ArrayCollection();
+    }
+
+
+    public function getIdProprietaire(): ?int
+    {
+        return $this->id_Proprietaire;
+    }
+
+
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $nomP = null;
@@ -26,10 +46,7 @@ class Proprietaire
     #[ORM\Column]
     private ?int $telP = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
 
     public function getNomP(): ?string
     {
@@ -78,4 +95,58 @@ class Proprietaire
 
         return $this;
     }
+
+    #[ORM\OneToMany(mappedBy: 'proprietaire', targetEntity: Chantier::class)]
+    private Collection $chantiers;
+    #[ORM\OneToMany(mappedBy: 'proprietaire', targetEntity: Bien::class)]
+    private Collection $biens;
+
+    public function getChantiers(): Collection
+    {
+        return $this->chantiers;
+    }
+
+    public function addChantier(Chantier $chantier): static
+    {
+        if (!$this->chantiers->contains($chantier)) {
+            $this->chantiers->add($chantier);
+            $chantier->setProprietaire($this);
+        }
+        return $this;
+    }
+
+    public function removeChantier(Chantier $chantier): static
+    {
+        if ($this->chantiers->removeElement($chantier)) {
+            if ($chantier->getProprietaire() === $this) {
+                $chantier->setProprietaire(null);
+            }
+        }
+        return $this;
+    }
+    // Biens
+    public function getBiens(): Collection
+    {
+        return $this->biens;
+    }
+
+    public function addBien(Bien $bien): static
+    {
+        if (!$this->biens->contains($bien)) {
+            $this->biens->add($bien);
+            $bien->setProprietaire($this);
+        }
+        return $this;
+    }
+
+    public function removeBien(Bien $bien): static
+    {
+        if ($this->biens->removeElement($bien)) {
+            if ($bien->getProprietaire() === $this) {
+                $bien->setProprietaire(null);
+            }
+        }
+        return $this;
+    }
+
 }

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\EntrepreneurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -10,9 +12,38 @@ use Doctrine\ORM\Mapping as ORM;
 class Entrepreneur
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name:"id_entrepreneur")]
+    private ?int $id_entrepreneur = null;
+
+    #[ORM\ManyToOne(targetEntity: CategorieE::class, inversedBy: 'entrepreneurs')]
+    #[ORM\JoinColumn(name: "id_categorie_entrepreneur", referencedColumnName: "id_categorie_entrepreneur", nullable: false)]
+    private ?CategorieE $categorie = null;
+
+    #[ORM\OneToMany(mappedBy: 'entrepreneur', targetEntity: DevisEntrepreneur::class)]
+    private Collection $devisEntrepreneurs;
+
+    public function __construct()
+    {
+        $this->devisEntrepreneurs = new ArrayCollection();
+    }
+
+    // Categorie
+    public function getCategorieE(): ?CategorieE
+    {
+        return $this->categorie;
+    }
+
+    public function setCategorieE(?CategorieE $categorie): static
+    {
+        $this->categorie = $categorie;
+        return $this;
+    }
+
+    public function getIdEntrepreneur(): ?int
+    {
+        return $this->id_entrepreneur;
+    }
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $nomE = null;
@@ -32,10 +63,7 @@ class Entrepreneur
     #[ORM\Column]
     private ?int $codePostal_E = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
 
     public function getNomE(): ?string
     {
@@ -106,6 +134,31 @@ class Entrepreneur
     {
         $this->codePostal_E = $codePostal_E;
 
+        return $this;
+    }
+
+    // DevisEntrepreneurs
+    public function getDevisEntrepreneurs(): Collection
+    {
+        return $this->devisEntrepreneurs;
+    }
+
+    public function addDevisEntrepreneur(DevisEntrepreneur $devisEntrepreneur): static
+    {
+        if (!$this->devisEntrepreneurs->contains($devisEntrepreneur)) {
+            $this->devisEntrepreneurs->add($devisEntrepreneur);
+            $devisEntrepreneur->setEntrepreneur($this);
+        }
+        return $this;
+    }
+
+    public function removeDevisEntrepreneur(DevisEntrepreneur $devisEntrepreneur): static
+    {
+        if ($this->devisEntrepreneurs->removeElement($devisEntrepreneur)) {
+            if ($devisEntrepreneur->getEntrepreneur() === $this) {
+                $devisEntrepreneur->setEntrepreneur(null);
+            }
+        }
         return $this;
     }
 }

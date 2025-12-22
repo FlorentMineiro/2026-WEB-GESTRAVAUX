@@ -10,9 +10,79 @@ use Doctrine\ORM\Mapping as ORM;
 class DevisEntrepreneur
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: "id_devisentrepreneur")]
+    private ?int $id_DevisEntrepreneur = null;
+
+    public function getIdDevisEntrepreneur(): ?int
+    {
+        return $this->id_DevisEntrepreneur;
+    }
+
+    #[ORM\ManyToOne(targetEntity: Entrepreneur::class, inversedBy: 'devisEntrepreneurs')]
+    #[ORM\JoinColumn(name: "id_entrepreneur", referencedColumnName: "id_entrepreneur", nullable: false)]
+    private ?Entrepreneur $entrepreneur = null;
+
+    #[ORM\ManyToOne(targetEntity: Inspecteur::class, inversedBy: 'devisEntrepreneurs')]
+    #[ORM\JoinColumn(name: "id_inspecteur", referencedColumnName: "id_inspecteur", nullable: false)]
+    private ?Inspecteur $inspecteur = null;
+
+    #[ORM\ManyToOne(targetEntity: Documents::class)]
+    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: false)]
+    private ?Documents $documents = null;
+
+    #[ORM\ManyToOne(targetEntity: Chantier::class, inversedBy: 'devisEntrepreneurs')]
+    #[ORM\JoinColumn(name: "id_chantier", referencedColumnName: "id_chantier", nullable: false)]
+    private ?Chantier $chantier = null;
+
+    // Entrepreneur
+    public function getEntrepreneur(): ?Entrepreneur
+    {
+        return $this->entrepreneur;
+    }
+
+    public function setEntrepreneur(?Entrepreneur $entrepreneur): static
+    {
+        $this->entrepreneur = $entrepreneur;
+        return $this;
+    }
+
+    // Inspecteur
+    public function getInspecteur(): ?Inspecteur
+    {
+        return $this->inspecteur;
+    }
+
+    public function setInspecteur(?Inspecteur $inspecteur): static
+    {
+        $this->inspecteur = $inspecteur;
+        return $this;
+    }
+
+    // Documents
+    public function getDocuments(): ?Documents
+    {
+        return $this->documents;
+    }
+
+    public function setDocuments(?Documents $documents): static
+    {
+        $this->documents = $documents;
+        return $this;
+    }
+
+    // Chantier
+    public function getChantier(): ?Chantier
+    {
+        return $this->chantier;
+    }
+
+    public function setChantier(?Chantier $chantier): static
+    {
+        $this->chantier = $chantier;
+        return $this;
+    }
+
 
     #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 2)]
     private ?string $montant_total = null;
@@ -26,10 +96,6 @@ class DevisEntrepreneur
     #[ORM\Column]
     private ?bool $estValide = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
 
     public function getMontantTotal(): ?string
     {

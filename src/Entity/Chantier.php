@@ -3,15 +3,23 @@
 namespace App\Entity;
 
 use App\Repository\ChantierRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ChantierRepository::class)]
 class Chantier
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: "id_chantier")]
+    private ?int $id_Chantier = null;
+
+    public function getIdChantier(): ?int
+    {
+        return $this->id_Chantier;
+    }
+
 
     #[ORM\Column]
     private ?\DateTime $date_creation = null;
@@ -19,10 +27,9 @@ class Chantier
     #[ORM\Column]
     private ?bool $estTermine = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
+
+
 
     public function getDateCreation(): ?\DateTime
     {
@@ -45,6 +52,100 @@ class Chantier
     {
         $this->estTermine = $estTermine;
 
+        return $this;
+    }
+    #[ORM\ManyToOne(targetEntity: Proprietaire::class, inversedBy: 'chantiers')]
+    #[ORM\JoinColumn(name: "id_proprietaire", referencedColumnName: "id_proprietaire", nullable: false)]
+    private ?Proprietaire $proprietaire = null;
+
+    #[ORM\ManyToOne(targetEntity: Bien::class, inversedBy: 'chantiers')]
+    #[ORM\JoinColumn(name: "id_bien", referencedColumnName: "id_bien", nullable: false)]
+    private ?Bien $bien = null;
+
+    #[ORM\ManyToOne(targetEntity: Documents::class, inversedBy: 'chantiers')]
+    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: false)]
+    private ?Documents $documents = null;
+
+    #[ORM\ManyToOne(targetEntity: Inspecteur::class, inversedBy: 'chantiers')]
+    #[ORM\JoinColumn(name: "id_inspecteur", referencedColumnName: "id_inspecteur", nullable: false)]
+    private ?Inspecteur $inspecteur = null;
+
+    #[ORM\OneToMany(mappedBy: 'chantier', targetEntity: DevisEntrepreneur::class)]
+    private Collection $devisEntrepreneurs;
+
+    public function __construct()
+    {
+        $this->devisEntrepreneurs = new ArrayCollection();
+    }
+
+    public function getInspecteur(): ?Inspecteur
+    {
+        return $this->inspecteur;
+    }
+
+    public function setInspecteur(?Inspecteur $inspecteur): static
+    {
+        $this->inspecteur = $inspecteur;
+        return $this;
+    }
+
+
+
+    public function getDocuments(): ?Documents
+    {
+        return $this->documents;
+    }
+
+    public function setDocuments(?Documents $documents): static
+    {
+        $this->documents = $documents;
+        return $this;
+    }
+
+    public function getProprietaire(): ?Proprietaire
+    {
+        return $this->proprietaire;
+    }
+
+    public function setProprietaire(?Proprietaire $proprietaire): static
+    {
+        $this->proprietaire = $proprietaire;
+        return $this;
+    }
+
+    public function getBien(): ?Bien
+    {
+        return $this->bien;
+    }
+
+    public function setBien(?Bien $bien): static
+    {
+        $this->bien = $bien;
+        return $this;
+    }
+
+    // DevisEntrepreneurs
+    public function getDevisEntrepreneurs(): Collection
+    {
+        return $this->devisEntrepreneurs;
+    }
+
+    public function addDevisEntrepreneur(DevisEntrepreneur $devisEntrepreneur): static
+    {
+        if (!$this->devisEntrepreneurs->contains($devisEntrepreneur)) {
+            $this->devisEntrepreneurs->add($devisEntrepreneur);
+            $devisEntrepreneur->setChantier($this);
+        }
+        return $this;
+    }
+
+    public function removeDevisEntrepreneur(DevisEntrepreneur $devisEntrepreneur): static
+    {
+        if ($this->devisEntrepreneurs->removeElement($devisEntrepreneur)) {
+            if ($devisEntrepreneur->getChantier() === $this) {
+                $devisEntrepreneur->setChantier(null);
+            }
+        }
         return $this;
     }
 }

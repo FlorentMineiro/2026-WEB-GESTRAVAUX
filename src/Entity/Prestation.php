@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\PrestationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -10,9 +12,92 @@ use Doctrine\ORM\Mapping as ORM;
 class Prestation
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: "id_prestation")]
+    private ?int $id_Prestation = null;
+
+    public function getIdPrestation(): ?int
+    {
+        return $this->id_Prestation;
+    }
+    #[ORM\ManyToOne(targetEntity: CategorieE::class)]
+    #[ORM\JoinColumn(name: "id_categorie_entrepreneur", referencedColumnName: "id_categorie_entrepreneur", nullable: false)]
+    private ?CategorieE $categorieEntrepreneur = null;
+
+    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: DevisTypePrestation::class)]
+    private Collection $devisTypePrestations;
+
+    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: DevisEntrepreneurPrestation::class)]
+    private Collection $devisEntrepreneurPrestations;
+
+    public function __construct()
+    {
+        $this->devisTypePrestations = new ArrayCollection();
+        $this->devisEntrepreneurPrestations = new ArrayCollection();
+    }
+    // CategorieEntrepreneur
+    public function getCategorieEntrepreneur(): ?CategorieE
+    {
+        return $this->categorieEntrepreneur;
+    }
+
+    public function setCategorieEntrepreneur(?CategorieE $categorieEntrepreneur): static
+    {
+        $this->categorieEntrepreneur = $categorieEntrepreneur;
+        return $this;
+    }
+
+    // DevisTypePrestations
+    public function getDevisTypePrestations(): Collection
+    {
+        return $this->devisTypePrestations;
+    }
+
+    public function addDevisTypePrestation(DevisTypePrestation $devisTypePrestation): static
+    {
+        if (!$this->devisTypePrestations->contains($devisTypePrestation)) {
+            $this->devisTypePrestations->add($devisTypePrestation);
+            $devisTypePrestation->setPrestation($this);
+        }
+        return $this;
+    }
+
+    public function removeDevisTypePrestation(DevisTypePrestation $devisTypePrestation): static
+    {
+        if ($this->devisTypePrestations->removeElement($devisTypePrestation)) {
+            if ($devisTypePrestation->getPrestation() === $this) {
+                $devisTypePrestation->setPrestation(null);
+            }
+        }
+        return $this;
+    }
+
+    // DevisEntrepreneurPrestations
+    public function getDevisEntrepreneurPrestations(): Collection
+    {
+        return $this->devisEntrepreneurPrestations;
+    }
+
+    public function addDevisEntrepreneurPrestation(DevisEntrepreneurPrestation $devisEntrepreneurPrestation): static
+    {
+        if (!$this->devisEntrepreneurPrestations->contains($devisEntrepreneurPrestation)) {
+            $this->devisEntrepreneurPrestations->add($devisEntrepreneurPrestation);
+            $devisEntrepreneurPrestation->setPrestation($this);
+        }
+        return $this;
+    }
+
+    public function removeDevisEntrepreneurPrestation(DevisEntrepreneurPrestation $devisEntrepreneurPrestation): static
+    {
+        if ($this->devisEntrepreneurPrestations->removeElement($devisEntrepreneurPrestation)) {
+            if ($devisEntrepreneurPrestation->getPrestation() === $this) {
+                $devisEntrepreneurPrestation->setPrestation(null);
+            }
+        }
+        return $this;
+    }
+
+
 
     #[ORM\Column(length: 50)]
     private ?string $libellePresta = null;
@@ -20,10 +105,7 @@ class Prestation
     #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 2)]
     private ?string $prixReference = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
 
     public function getLibellePresta(): ?string
     {

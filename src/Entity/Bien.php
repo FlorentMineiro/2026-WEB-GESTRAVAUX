@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\BienRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -10,9 +12,27 @@ use Doctrine\ORM\Mapping as ORM;
 class Bien
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: "id_bien")]
+    private ?int $id_bien = null;
+
+    public function getIdBien(): ?int
+    {
+        return $this->id_bien;
+    }
+
+    #[ORM\ManyToOne(targetEntity: Proprietaire::class, inversedBy: 'biens')]
+    #[ORM\JoinColumn(name: "id_proprietaire", referencedColumnName: "id_proprietaire", nullable: false)]
+    private ?Proprietaire $proprietaire = null;
+
+    #[ORM\OneToMany(mappedBy: 'bien', targetEntity: Chantier::class)]
+    private Collection $chantiers;
+
+    public function __construct()
+    {
+        $this->chantiers = new ArrayCollection();
+    }
+
 
     #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 2)]
     private ?string $surface = null;
@@ -26,10 +46,8 @@ class Bien
     #[ORM\Column]
     private ?int $codePostal_B = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
+
 
     public function getSurface(): ?string
     {
@@ -78,4 +96,40 @@ class Bien
 
         return $this;
     }
+    public function getProprietaire(): ?Proprietaire
+    {
+        return $this->proprietaire;
+    }
+
+    public function setProprietaire(?Proprietaire $proprietaire): static
+    {
+        $this->proprietaire = $proprietaire;
+        return $this;
+    }
+
+    // Chantiers
+    public function getChantiers(): Collection
+    {
+        return $this->chantiers;
+    }
+
+    public function addChantier(Chantier $chantier): static
+    {
+        if (!$this->chantiers->contains($chantier)) {
+            $this->chantiers->add($chantier);
+            $chantier->setBien($this);
+        }
+        return $this;
+    }
+
+    public function removeChantier(Chantier $chantier): static
+    {
+        if ($this->chantiers->removeElement($chantier)) {
+            if ($chantier->getBien() === $this) {
+                $chantier->setBien(null);
+            }
+        }
+        return $this;
+    }
+
 }

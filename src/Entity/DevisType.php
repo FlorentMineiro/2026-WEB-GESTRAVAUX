@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\DevisTypeRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -10,17 +12,100 @@ use Doctrine\ORM\Mapping as ORM;
 class DevisType
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: "id_devistype")]
+    private ?int $id_DevisType = null;
+
+    public function getIdDevisType(): ?int
+    {
+        return $this->id_DevisType;
+    }
+    #[ORM\ManyToOne(targetEntity: Inspecteur::class)]
+    #[ORM\JoinColumn(name: "id_inspecteur", referencedColumnName: "id_inspecteur", nullable: false)]
+    private ?Inspecteur $inspecteur = null;
+
+    #[ORM\ManyToOne(targetEntity: Documents::class)]
+    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: false)]
+    private ?Documents $documents = null;
+
+    #[ORM\ManyToOne(targetEntity: Chantier::class)]
+    #[ORM\JoinColumn(name: "id_chantier", referencedColumnName: "id_chantier", nullable: false)]
+    private ?Chantier $chantier = null;
+
+    #[ORM\OneToMany(mappedBy: 'devisType', targetEntity: DevisTypePrestation::class)]
+    private Collection $devisTypePrestations;
+
+    public function __construct()
+    {
+        $this->devisTypePrestations = new ArrayCollection();
+    }
+    // Inspecteur
+    public function getInspecteur(): ?Inspecteur
+    {
+        return $this->inspecteur;
+    }
+
+    public function setInspecteur(?Inspecteur $inspecteur): static
+    {
+        $this->inspecteur = $inspecteur;
+        return $this;
+    }
+
+    // Documents
+    public function getDocuments(): ?Documents
+    {
+        return $this->documents;
+    }
+
+    public function setDocuments(?Documents $documents): static
+    {
+        $this->documents = $documents;
+        return $this;
+    }
+
+    // Chantier
+    public function getChantier(): ?Chantier
+    {
+        return $this->chantier;
+    }
+
+    public function setChantier(?Chantier $chantier): static
+    {
+        $this->chantier = $chantier;
+        return $this;
+    }
+
+    // DevisTypePrestations
+    public function getDevisTypePrestations(): Collection
+    {
+        return $this->devisTypePrestations;
+    }
+
+    public function addDevisTypePrestation(DevisTypePrestation $devisTypePrestation): static
+    {
+        if (!$this->devisTypePrestations->contains($devisTypePrestation)) {
+            $this->devisTypePrestations->add($devisTypePrestation);
+            $devisTypePrestation->setDevisType($this);
+        }
+        return $this;
+    }
+
+    public function removeDevisTypePrestation(DevisTypePrestation $devisTypePrestation): static
+    {
+        if ($this->devisTypePrestations->removeElement($devisTypePrestation)) {
+            if ($devisTypePrestation->getDevisType() === $this) {
+                $devisTypePrestation->setDevisType(null);
+            }
+        }
+        return $this;
+    }
+
+
 
     #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 2)]
     private ?string $total_estime = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
 
     public function getTotalEstime(): ?string
     {

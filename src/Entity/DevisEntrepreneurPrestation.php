@@ -10,9 +10,19 @@ use Doctrine\ORM\Mapping as ORM;
 class DevisEntrepreneurPrestation
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\ManyToOne(targetEntity: CategorieE::class)]
+    #[ORM\JoinColumn(name: "id_categorie_entrepreneur", referencedColumnName: "id_categorie_entrepreneur", nullable: false)]
+    private ?CategorieE $categorieEntrepreneur = null;
+
+    #[ORM\Id]
+    #[ORM\ManyToOne(targetEntity: Prestation::class, inversedBy: 'devisEntrepreneurPrestations')]
+    #[ORM\JoinColumn(name: "id_prestation", referencedColumnName: "id_prestation", nullable: false)]
+    private ?Prestation $prestation = null;
+
+    #[ORM\Id]
+    #[ORM\ManyToOne(targetEntity: DevisEntrepreneur::class, inversedBy: 'devisEntrepreneurPrestations')]
+    #[ORM\JoinColumn(name: "id_devisentrepreneur", referencedColumnName: "id_devisentrepreneur", nullable: false)]
+    private ?DevisEntrepreneur $devisEntrepreneur = null;
 
     #[ORM\Column]
     private ?int $quantite = null;
@@ -20,10 +30,42 @@ class DevisEntrepreneurPrestation
     #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 2)]
     private ?string $prix_unitaire = null;
 
-    public function getId(): ?int
+    // CategorieEntrepreneur
+    public function getCategorieEntrepreneur(): ?CategorieE
     {
-        return $this->id;
+        return $this->categorieEntrepreneur;
     }
+
+    public function setCategorieEntrepreneur(?CategorieE $categorieEntrepreneur): static
+    {
+        $this->categorieEntrepreneur = $categorieEntrepreneur;
+        return $this;
+    }
+
+    // Prestation
+    public function getPrestation(): ?Prestation
+    {
+        return $this->prestation;
+    }
+
+    public function setPrestation(?Prestation $prestation): static
+    {
+        $this->prestation = $prestation;
+        return $this;
+    }
+
+    // DevisEntrepreneur
+    public function getDevisEntrepreneur(): ?DevisEntrepreneur
+    {
+        return $this->devisEntrepreneur;
+    }
+
+    public function setDevisEntrepreneur(?DevisEntrepreneur $devisEntrepreneur): static
+    {
+        $this->devisEntrepreneur = $devisEntrepreneur;
+        return $this;
+    }
+
 
     public function getQuantite(): ?int
     {

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\DocumentsRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -10,9 +12,20 @@ use Doctrine\ORM\Mapping as ORM;
 class Documents
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name : "id_documents")]
+    private ?int $id_documents = null;
+
+    public function __construct()
+    {
+        $this->chantiers = new ArrayCollection();
+    }
+
+    public function getIdDocuments(): ?int
+    {
+        return $this->id_documents;
+    }
+
 
     #[ORM\Column(length: 30)]
     private ?string $nomFichier = null;
@@ -26,10 +39,7 @@ class Documents
     #[ORM\Column(length: 255)]
     private ?string $chemin_stockage = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
 
     public function getNomFichier(): ?string
     {
@@ -78,4 +88,45 @@ class Documents
 
         return $this;
     }
+    #[ORM\ManyToOne(targetEntity: Inspecteur::class)]
+    #[ORM\JoinColumn(name: "id_inspecteur", referencedColumnName: "id_inspecteur", nullable: false)]
+    private ?Inspecteur $inspecteur = null;
+    #[ORM\OneToMany(mappedBy: 'documents', targetEntity: Chantier::class)]
+    private Collection $chantiers;
+
+    public function getChantiers(): Collection
+    {
+        return $this->chantiers;
+    }
+
+    public function addChantier(Chantier $chantier): static
+    {
+        if (!$this->chantiers->contains($chantier)) {
+            $this->chantiers->add($chantier);
+            $chantier->setDocuments($this);
+        }
+        return $this;
+    }
+
+    public function removeChantier(Chantier $chantier): static
+    {
+        if ($this->chantiers->removeElement($chantier)) {
+            if ($chantier->getDocuments() === $this) {
+                $chantier->setDocuments(null);
+            }
+        }
+        return $this;
+    }
+
+    public function getInspecteur(): ?Inspecteur
+    {
+        return $this->inspecteur;
+    }
+
+    public function setInspecteur(?Inspecteur $inspecteur): static
+    {
+        $this->inspecteur = $inspecteur;
+        return $this;
+    }
+
 }
