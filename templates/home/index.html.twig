@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - GestTravaux Pro{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">GestTravaux Pro</h1>
+            <p class="lead">Plateforme de gestion des travaux immobiliers - IMMOSYNC</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="card h-100 shadow border-0 hover-transform">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-primary bg-gradient text-white mb-3 rounded-3 py-3">
+                            <i class="bi bi-search" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h3 class="fw-bold">Inspecteurs</h3>
+                        <p class="text-muted small">Accédez à vos chantiers assignés, réalisez vos diagnostics (DPE, bruit) et uploadez vos photos terrain.</p>
+                        <a href="{{ path('app_inspector') }}" class="btn btn-primary w-100 mt-auto py-2 fw-bold">Accès Mobile</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 shadow border-0 hover-transform">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-success bg-gradient text-white mb-3 rounded-3 py-3">
+                            <i class="bi bi-tools" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h3 class="fw-bold">Entrepreneurs</h3>
+                        <p class="text-muted small">Consultez les appels d'offres selon votre spécialité et proposez vos devis à partir des modèles types.</p>
+                        <a href="#" class="btn btn-success w-100 mt-auto py-2 fw-bold disabled">Accès Devis</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 shadow border-0 hover-transform">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-info bg-gradient text-white mb-3 rounded-3 py-3">
+                            <i class="bi bi-house-check" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h3 class="fw-bold">Propriétaires</h3>
+                        <p class="text-muted small">Suivez l'avancement des travaux de vos biens et validez les propositions de devis retenues.</p>
+                        <a href="#" class="btn btn-info text-white w-100 mt-auto py-2 fw-bold disabled">Espace Client</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-5">
+
+        <div class="text-center">
+            <p class="text-muted small">
+                Besoin d'aide ? Contactez l'administrateur système.<br>
+                <span class="badge bg-light text-dark border mt-2">Version 1.0 - Symfony 7</span>
+            </p>
+        </div>
+    </div>
+
+    <style>
+        .hover-transform { transition: transform 0.3s ease; }
+        .hover-transform:hover { transform: translateY(-10px); }
+        .feature-icon { display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; }
+    </style>
+{% endblock %}
