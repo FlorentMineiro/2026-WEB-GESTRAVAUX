@@ -5,116 +5,169 @@
 {% block body %}
     <style>
         :root {
-            --immosync-blue: #2c3e50;
-            --immosync-accent: #3498db;
+            --immosync-blue: #0f172a;
+            --immosync-accent: #2563eb;
         }
-        body { background-color: #f4f7f6; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #f8fafc; font-family: 'Inter', sans-serif; }
 
-        /* Navbar Style */
-        .navbar-custom { background-color: white; border-bottom: 2px solid #edf2f7; padding: 1rem 0; }
-        .logo-img { height: 45px; width: auto; }
+        /* Navbar Style : Logo réduit */
+        .navbar-custom { background-color: white; border-bottom: 1px solid #e2e8f0; padding: 0.5rem 0; }
+        .logo-img {
+            height: 35px; /* Réduit de 45px à 35px */
+            width: auto;
+            object-fit: contain;
+        }
 
-        /* Hero & Layout */
-        .welcome-header { padding: 60px 0 40px; text-align: center; }
-        .role-container { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        /* Hero Section */
+        .hero-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 60px 0 80px;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+        }
+
+        /* Stats Cards */
+        .stats-container { margin-top: -50px; position: relative; z-index: 10; }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 4px solid var(--immosync-accent);
+        }
+
+        /* Roles Cards */
+        .role-container { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 40px; padding-bottom: 50px; }
 
         .card-role {
             background: white;
-            border: none;
-            border-radius: 16px;
-            width: 350px; /* Taille fixe pour l'alignement horizontal */
-            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            width: 320px; /* Légèrement réduit pour l'équilibre visuel */
+            transition: all 0.4s ease;
             text-align: center;
-            padding: 40px 30px;
+            padding: 30px 25px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
 
-        .card-role:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-        }
-
-        .icon-circle {
+        /* Le conteneur du logo pour créer le contraste */
+        .logo-wrapper {
             width: 80px;
             height: 80px;
-            margin: 0 auto 25px;
+            margin: 0 auto 20px;
+            background-color: #1e293b; /* Bleu très sombre (Slate 900) pour faire ressortir le beige */
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;
-            font-size: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            padding: 12px;
+        }
+
+        /* On booste l'image elle-même */
+        .role-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            /* Ce filtre magique ajoute du contraste et une ombre aux traits eux-mêmes */
+            filter: brightness(1.2) drop-shadow(0px 0px 1px rgba(255,255,255,0.5));
         }
 
         .btn-action {
             border-radius: 10px;
-            padding: 12px;
-            font-weight: 600;
+            padding: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: 0.3s;
+        }
+        /* Dans ton bloc <style> */
+        .logo-img {
+            height: 38px;
+            width: auto;
+            object-fit: contain;
+            /* Boost de visibilité */
+            filter: saturate(1.2) drop-shadow(0px 2px 2px rgba(0,0,0,0.1));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.05); /* Petit effet de zoom au survol pour le rendre "vivant" */
         }
     </style>
 
     <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="#">
-                <img src="logoImmosync.png" alt="IMMOSYNC Logo" class="logo-img me-2">
+                <img src="{{ asset('logoImmosync.png') }}" alt="IMMOSYNC Logo" class="logo-img">
             </a>
-            <div class="ms-auto d-none d-md-block">
-                <span class="text-muted small fw-bold text-uppercase">Système de Gestion de Travaux</span>
+            <div class="ms-auto">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold" style="font-size: 0.7rem;">PORTAIL PRO</span>
             </div>
         </div>
     </nav>
 
-    <div class="container">
-        <div class="welcome-header">
-            <h1 class="fw-bold text-dark">Espace de Connexion</h1>
-            <p class="text-muted lead">Sélectionnez votre profil pour accéder à vos outils de gestion.</p>
+    <div class="hero-banner">
+        <div class="container">
+            <h1 class="h2 fw-bolder mb-2">Gestion Immobilière <span class="text-primary">IMMOSYNC</span></h1>
+            <p class="opacity-75 small">Solution centralisée pour le suivi des travaux et diagnostics.</p>
         </div>
+    </div>
 
-        <div class="role-container mb-5">
-
-            <div class="card-role border-bottom border-primary border-4">
-                <div>
-                    <div class="icon-circle bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-person-badge-fill"></i>
-                    </div>
-                    <h3 class="fw-bold h4">Inspecteurs</h3>
-                    <p class="text-muted small my-3">Accès terrain : Saisie de diagnostics, DPE et rapports photos en temps réel sur tablette ou mobile.</p>
+    <div class="container stats-container">
+        <div class="row g-3 justify-content-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <h4 class="fw-bold mb-0">44</h4>
+                    <p class="text-muted x-small mb-0">Inspections</p>
                 </div>
-                <a href="{{ path('app_inspector') }}" class="btn btn-primary btn-action w-100">Accéder au terrain</a>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <h4 class="fw-bold mb-0">100%</h4>
+                    <p class="text-muted x-small mb-0">Digitalisé</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="role-container">
+            <div class="card-role shadow-sm">
+                <div>
+                    <div class="logo-wrapper">
+                        <img src="{{ asset('logoInspecteur.png') }}" alt="Logo Inspecteur" class="role-logo">
+                    </div>
+                    <h3 class="fw-bold h5">Inspecteurs</h3>
+                    <p class="text-muted small my-3">Accès terrain : Saisie de diagnostics et rapports photos.</p>
+                </div>
+                <a href="{{ path('app_inspector') }}" class="btn btn-primary btn-action w-100">Accéder</a>
             </div>
 
-            <div class="card-role border-bottom border-success border-4">
+            <div class="card-role shadow-sm">
                 <div>
-                    <div class="icon-circle bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-hammer"></i>
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="bi bi-briefcase-fill"></i>
                     </div>
-                    <h3 class="fw-bold h4">Entrepreneurs</h3>
-                    <p class="text-muted small my-3">Gestion des devis : Consultez les appels d'offres et soumettez vos tarifs selon les prestations types.</p>
+                    <h3 class="fw-bold h5">Entrepreneurs</h3>
+                    <p class="text-muted small my-3">Réponse aux appels d'offres et soumission de devis.</p>
                 </div>
-                <button class="btn btn-success btn-action w-100" disabled>Soumettre un devis</button>
+                <button class="btn btn-outline-secondary btn-action w-100" disabled>Accès Devis</button>
             </div>
 
-            <div class="card-role border-bottom border-info border-4">
+            <div class="card-role shadow-sm">
                 <div>
-                    <div class="icon-circle bg-info bg-opacity-10 text-info">
+                    <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
                         <i class="bi bi-house-door-fill"></i>
                     </div>
-                    <h3 class="fw-bold h4">Propriétaires</h3>
-                    <p class="text-muted small my-3">Suivi de chantier : Consultez l'avancement des travaux et validez les propositions budgétaires.</p>
+                    <h3 class="fw-bold h5">Propriétaires</h3>
+                    <p class="text-muted small my-3">Suivi d'avancement et validation budgétaire.</p>
                 </div>
-                <button class="btn btn-info text-white btn-action w-100" disabled>Consulter mes biens</button>
+                <button class="btn btn-outline-secondary btn-action w-100" disabled>Suivi Client</button>
             </div>
-
-        </div>
-
-        <div class="text-center pb-5">
-            <p class="text-muted x-small">Propulsé par IMMOSYNC Pro v1.0 &copy; 2026</p>
-            <a href="#" class="text-decoration-none text-muted opacity-50" style="font-size: 0.7rem;">Configuration Système</a>
         </div>
     </div>
 {% endblock %}
