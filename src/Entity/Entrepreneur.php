@@ -161,4 +161,16 @@ class Entrepreneur
         }
         return $this;
     }
+
+    public function getCategorie(): ?CategorieE
+    {
+        return $this->categorie;
+    }
+
+    public function setCategorie(?CategorieE $categorie): static
+    {
+        $this->categorie = $categorie;
+
+        return $this;
+    }
 }
