@@ -148,4 +148,12 @@ class Chantier
         }
         return $this;
     }
+    // Cette méthode permet d'afficher un nom clair sans créer de colonne en base
+    public function getDisplayName(): string
+    {
+        return sprintf("Chantier %s - %s",
+            $this->getBien()->getVilleB(),
+            $this->getProprietaire()->getNom()
+        );
+    }
 }

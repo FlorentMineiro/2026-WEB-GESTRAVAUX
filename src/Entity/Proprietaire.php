@@ -34,16 +34,16 @@ class Proprietaire
 
 
 
-    #[ORM\Column(type: Types::TEXT)]
+    #[ORM\Column(name: "nom_p", type: Types::TEXT)] // Indispensable pour lier à 'nom_p' SQL
     private ?string $nomP = null;
 
-    #[ORM\Column(type: Types::TEXT)]
+    #[ORM\Column(name: "prenom_p", type: Types::TEXT)] // Indispensable pour lier à 'prenom_p' SQL
     private ?string $prenomP = null;
 
-    #[ORM\Column(length: 150)]
+    #[ORM\Column(name: "email_p", length: 150)] // Pour correspondre à 'email_p'
     private ?string $emailP = null;
 
-    #[ORM\Column]
+    #[ORM\Column(name: "tel_p")] // Pour correspondre à 'tel_p'
     private ?int $telP = null;
 
 
