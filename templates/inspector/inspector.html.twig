@@ -30,24 +30,38 @@
                 {% for chantier in chantiers %}
                     <div class="col-12 col-md-6">
                         <div class="card border-0 shadow-sm h-100 position-relative overflow-hidden">
-                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: #0d6efd;"></div>
+                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: {{ chantier.isEstTermine ? '#198754' : '#0d6efd' }};"></div>
 
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h5 class="card-title fw-bold mb-0 text-truncate" style="max-width: 80%;">{{ chantier.nom }}</h5>
-                                    <span class="badge rounded-pill bg-light text-primary border border-primary small">Nouveau</span>
+                                    {# MODIFICATION : Identification par la ville et le propriétaire #}
+                                    <h5 class="card-title fw-bold mb-0 text-truncate" style="max-width: 80%;">
+                                        Chantier {{ chantier.bien.villeB }} - {{ chantier.proprietaire.nom|default('Sans nom') }}
+                                    </h5>
+                                    <span class="badge rounded-pill {{ chantier.isEstTermine ? 'bg-success' : 'bg-light text-primary border border-primary' }} small">
+                                        {{ chantier.isEstTermine ? 'Terminé' : 'En cours' }}
+                                    </span>
                                 </div>
 
+                                {# MODIFICATION : Utilisation des nouveaux noms de propriétés adresseB, villeB, codePostalB #}
                                 <p class="card-text text-muted small mb-3">
-                                    <i class="bi bi-geo-alt-fill me-1"></i> {{ chantier.adresse }}
+                                    <i class="bi bi-geo-alt-fill me-1"></i>
+                                    {{ chantier.bien.adresseB }} - {{ chantier.bien.codePostalB }} {{ chantier.bien.villeB }}
                                 </p>
 
                                 <div class="d-flex align-items-center text-secondary small mb-3">
-                                    <div class="me-3"><i class="bi bi-calendar3 me-1"></i> 26/01/2026</div>
-                                    <div><i class="bi bi-house-door me-1"></i> Appartement</div>
+                                    <div class="me-3">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ chantier.dateCreation ? chantier.dateCreation|date('d/m/Y') : 'Date inconnue' }}
+                                    </div>
+                                    <div>
+                                        <i class="bi bi-house-door me-1"></i>
+                                        {# Si categorieE n'existe pas encore, on met une valeur par défaut #}
+                                        {{ chantier.bien.surface }} m²
+                                    </div>
                                 </div>
 
-                                <a href="{{ path('app_inspector_details', {'id': chantier.id}) }}" class="btn btn-primary w-100 rounded-3 fw-bold">
+                                <a href="{{ path('app_inspector_details', {'id': chantier.idChantier}) }}" class="btn btn-primary w-100 rounded-3 fw-bold">
                                     <i class="bi bi-camera-fill me-2"></i> Lancer l'inspection
                                 </a>
                             </div>

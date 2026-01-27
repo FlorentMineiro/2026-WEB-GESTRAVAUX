@@ -37,14 +37,14 @@ class Bien
     #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 2)]
     private ?string $surface = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(name: "adresse_b")]
     private ?string $adresseB = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(name: "ville_b", length: 50)] // Ajoute le name ici aussi par sécurité
     private ?string $villeB = null;
 
-    #[ORM\Column]
-    private ?int $codePostal_B = null;
+    #[ORM\Column(name: "code_postal_b")] // Indispensable pour correspondre à ton image SQL
+    private ?int $codePostalB = null; // Retire l'underscore ici
 
 
 
@@ -87,12 +87,12 @@ class Bien
 
     public function getCodePostalB(): ?int
     {
-        return $this->codePostal_B;
+        return $this->codePostalB;
     }
 
     public function setCodePostalB(int $codePostal_B): static
     {
-        $this->codePostal_B = $codePostal_B;
+        $this->codePostalB = $codePostal_B;
 
         return $this;
     }
