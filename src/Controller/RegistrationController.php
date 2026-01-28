@@ -26,19 +26,25 @@ class RegistrationController extends AbstractController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
 
-            // encode the plain password
+            // 1. Hachage du mot de passe
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+
+            // 2. ATTENTION : On valide manuellement l'utilisateur ici
+            // car on n'envoie pas de mail de confirmation (adresse factice)
+            $user->setIsVerified(true);
+
+            // 3. On définit le rôle par défaut comme Inspecteur
+            $user->setRoles(['ROLE_INSPECTOR']);
 
             $entityManager->persist($user);
             $entityManager->flush();
 
-            // do anything else you need here, like send an email
-
+            // 4. Connexion automatique après l'inscription
             return $security->login($user, AppAuthenticator::class, 'main');
         }
 
         return $this->render('registration/register.html.twig', [
-            'registrationForm' => $form,
+            'registrationForm' => $form->createView(), // Ajout de createView() pour Twig
         ]);
     }
 }

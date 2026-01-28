@@ -1,19 +1,49 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Inscription Inspecteur - IMMOSYNC Pro{% endblock %}
 
 {% block body %}
-    <h1>Register</h1>
+    <div class="container-fluid d-flex align-items-center justify-content-center"
+         style="min-height: 100vh; background: linear-gradient(135deg, #1a1d23 0%, #2c3e50 100%);">
 
-    {{ form_errors(registrationForm) }}
+        <div class="card shadow-lg border-0 rounded-4" style="max-width: 500px; width: 100%; overflow: hidden;">
+            <div class="text-center p-4 bg-white">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-person-plus-fill" style="font-size: 1.8rem;"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-1">IMMOSYNC <span class="text-primary">PRO</span></h2>
+                <p class="text-muted small">Création de profil Inspecteur Terrain</p>
+            </div>
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+            <div class="card-body px-5 pb-5 pt-0">
+                {{ form_start(registrationForm) }}
 
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
+                <div class="mb-3">
+                    {{ form_label(registrationForm.email, 'Adresse Email Professionnelle', {'label_attr': {'class': 'text-muted small fw-bold'}}) }}
+                    {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control border-0 bg-light py-3', 'placeholder': 'nom@immosync.fr'}}) }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(registrationForm.plainPassword, 'Définir un mot de passe', {'label_attr': {'class': 'text-muted small fw-bold'}}) }}
+                    {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control border-0 bg-light py-3', 'placeholder': 'Minimum 6 caractères'}}) }}
+                </div>
+
+                <div class="form-check mb-4">
+                    {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
+                    {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions d\'utilisation', {'label_attr': {'class': 'form-check-label text-muted small'}}) }}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold shadow-sm py-3 mb-4">
+                    CRÉER MON COMPTE <i class="bi bi-check-circle ms-2"></i>
+                </button>
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">Déjà membre de l'équipe ?
+                        <a href="{{ path('app_login') }}" class="fw-bold text-primary text-decoration-none">Se connecter</a>
+                    </p>
+                </div>
+                {{ form_end(registrationForm) }}
+            </div>
+        </div>
+    </div>
 {% endblock %}
