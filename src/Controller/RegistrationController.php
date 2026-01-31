@@ -15,6 +15,20 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class RegistrationController extends AbstractController
 {
+    /**
+     * Gère l'inscription d'un nouvel utilisateur dans l'application.
+     * 
+     * Cette méthode affiche le formulaire d'inscription et traite les données soumises.
+     * Lors de l'inscription, le mot de passe est hashé pour la sécurité, l'utilisateur
+     * est automatiquement validé (sans email de confirmation), et le rôle ROLE_INSPECTOR
+     * est attribué par défaut. Après inscription, l'utilisateur est connecté automatiquement.
+     * 
+     * @param Request $request La requête HTTP contenant les données du formulaire
+     * @param UserPasswordHasherInterface $userPasswordHasher Service pour hasher le mot de passe
+     * @param Security $security Service de sécurité pour connecter l'utilisateur
+     * @param EntityManagerInterface $entityManager Gestionnaire d'entités Doctrine pour la persistance
+     * @return Response Le formulaire d'inscription ou redirection après succès
+     */
     #[Route('/register', name: 'app_register')]
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager): Response
     {

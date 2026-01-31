@@ -1,9 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Tableau de bord - Inspecteur{% endblock %}
+{% block title %}Mes Inspections - Immosync{% endblock %}
 
 {% block body %}
-    {# --- AJOUT DE LA BARRE DE NAVIGATION --- #}
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ path('app_home') }}">
@@ -11,12 +10,9 @@
             </a>
 
             <div class="d-flex align-items-center">
-                {# Affiche l'email de l'inspecteur connecté #}
                 <span class="navbar-text me-3 small d-none d-md-inline text-light opacity-75">
                     Connecté : {{ app.user.userIdentifier }}
                 </span>
-
-                {# Bouton de déconnexion généré par make:auth #}
                 <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">
                     <i class="bi bi-box-arrow-right me-1"></i> Déconnexion
                 </a>
@@ -25,7 +21,6 @@
     </nav>
 
     <div class="container py-2">
-        {# En-tête du tableau de bord #}
         <div class="d-flex align-items-center justify-content-between mb-4">
             <div>
                 <h1 class="h3 fw-bold text-dark mb-0">Mes Inspections</h1>
@@ -36,61 +31,39 @@
             </div>
         </div>
 
-        {# Barre de recherche #}
-        <div class="input-group mb-4 shadow-sm border-0">
-            <span class="input-group-text bg-white border-0"><i class="bi bi-search"></i></span>
-            <input type="text" class="form-control border-0" placeholder="Rechercher un bien, une ville ou un propriétaire...">
-        </div>
-
         {% if chantiers is empty %}
             <div class="card border-0 shadow-sm p-5 text-center">
                 <i class="bi bi-clipboard-x text-muted" style="font-size: 3rem;"></i>
                 <p class="mt-3 text-muted">Aucun chantier assigné pour le moment.</p>
-                <a href="{{ path('app_home') }}" class="btn btn-outline-primary btn-sm mx-auto">Retour à l'accueil</a>
+                <a href="{{ path('app_home') }}" class="btn btn-primary w-auto mx-auto">Retour à l'accueil</a>
             </div>
         {% else %}
-            <div class="row g-3">
+            <div class="row g-4">
                 {% for chantier in chantiers %}
                     <div class="col-12 col-md-6">
                         <div class="card border-0 shadow-sm h-100 position-relative overflow-hidden">
-                            {# Bordure latérale dynamique #}
                             <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background-color: {{ chantier.isEstTermine ? '#198754' : '#0d6efd' }};"></div>
 
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <h5 class="card-title fw-bold mb-0 text-truncate" style="max-width: 75%;">
-                                        {{ chantier.bien.nomB|default(chantier.bien.villeB ~ ' - ' ~ chantier.proprietaire.nomP) }}
+                                        {{ chantier.bien.nomB|default(chantier.bien.villeB) }}
                                     </h5>
-
                                     {% if chantier.isEstTermine %}
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">
-                                            <i class="bi bi-check-circle-fill me-1"></i> Terminé
-                                        </span>
+                                        <span class="badge bg-success-subtle text-success rounded-pill small">Terminé</span>
                                     {% else %}
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small">
-                                            <i class="bi bi-hourglass-split me-1"></i> En cours
-                                        </span>
+                                        <span class="badge bg-primary-subtle text-primary rounded-pill small">En cours</span>
                                     {% endif %}
                                 </div>
 
                                 <p class="card-text text-muted small mb-3">
                                     <i class="bi bi-geo-alt-fill me-1 text-danger"></i>
-                                    {{ chantier.bien.adresseB }} - {{ chantier.bien.codePostalB }} {{ chantier.bien.villeB }}
+                                    {{ chantier.bien.adresseB }}
                                 </p>
 
-                                <div class="d-flex align-items-center text-secondary small mb-3">
-                                    <div class="me-3">
-                                        <i class="bi bi-calendar3 me-1"></i>
-                                        {{ chantier.dateCreation ? chantier.dateCreation|date('d/m/Y') : 'Date inconnue' }}
-                                    </div>
-                                    <div>
-                                        <i class="bi bi-person-circle me-1"></i>
-                                        {{ chantier.proprietaire.nomP }} {{ chantier.proprietaire.prenomP }}
-                                    </div>
-                                </div>
-
                                 <div class="d-grid gap-2">
-                                    <a href="{{ path('app_inspector_details', {'id': chantier.idChantier}) }}" class="btn {{ chantier.isEstTermine ? 'btn-outline-success' : 'btn-primary' }} rounded-3 fw-bold">
+                                    {# --- CORRECTION ICI : idChantier au lieu de id --- #}
+                                    <a href="{{ path('app_inspector_details', {'id': chantier.idChantier}) }}" class="btn btn-primary rounded-3 fw-bold">
                                         <i class="bi bi-search me-2"></i> Voir les détails
                                     </a>
                                 </div>

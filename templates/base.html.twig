@@ -1,17 +1,30 @@
+{# 
+   Template de base de l'application IMMOSYNC
+   Ce fichier sert de squelette HTML pour toutes les autres pages.
+   Il définit la structure HTML commune et les blocs remplaçables.
+#}
 <!DOCTYPE html>
 <html>
     <head>
         <meta charset="UTF-8">
+        {# Bloc titre : personnalisable depuis les templates enfants #}
         <title>{% block title %}Welcome!{% endblock %}</title>
+        
+        {# Icône du site (favicon) avec logo Symfony par défaut #}
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        
+        {# Bloc pour les feuilles de styles CSS personnalisées #}
         {% block stylesheets %}
         {% endblock %}
 
+        {# Bloc pour les scripts JavaScript #}
         {% block javascripts %}
+            {# Import map pour les modules JavaScript (Symfony UX) #}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
     <body>
+        {# Bloc principal : contenu spécifique de chaque page #}
         {% block body %}{% endblock %}
     </body>
 </html>

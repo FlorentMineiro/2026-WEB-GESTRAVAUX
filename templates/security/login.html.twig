@@ -1,8 +1,13 @@
+{# 
+   Page de connexion pour les inspecteurs
+   Permet aux utilisateurs enregistrés de se connecter à leur espace personnel.
+   Affiche un formulaire de connexion avec email et mot de passe.
+#}
 {% extends 'base.html.twig' %}
 
 {% block title %}Connexion - IMMOSYNC Pro{% endblock %}
 
-{# Déplacement des icônes dans le bloc stylesheets si possible #}
+{# Bloc stylesheets personnalisé avec import des icônes Bootstrap #}
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
@@ -52,14 +57,18 @@
 {% endblock %}
 
 {% block body %}
+    {# Container principal pleine page avec centrage vertical #}
     <div class="full-page-container">
+        {# Bouton de retour vers la page d'accueil (en haut à gauche) #}
         <div class="header-navigation">
             <a href="{{ path('app_home') }}" class="btn btn-link text-dark fw-bold" style="text-decoration: none;">
                 <i class="bi bi-arrow-left-circle-fill me-2"></i>RETOUR À L'ACCUEIL
             </a>
         </div>
 
+        {# Bloc principal du formulaire de connexion #}
         <div class="login-box">
+            {# En-tête avec logo et titre #}
             <div class="text-center mb-5">
                 <div class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-4 shadow-sm" style="width: 80px; height: 80px;">
                     <i class="bi bi-shield-lock-fill" style="font-size: 2.5rem;"></i>
@@ -68,26 +77,32 @@
                 <p class="text-muted lead">Portail Inspecteur - Connexion sécurisée</p>
             </div>
 
+            {# Formulaire de connexion (méthode POST) #}
             <form method="post">
+                {# Affichage des erreurs de connexion (si présentes) #}
                 {% if error %}
                     <div class="alert alert-danger border-0 shadow-sm mb-4">
-                        {# Symfony gère mieux la traduction avec le filtre trans seul si configuré #}
+                        {# Message d'erreur traduit depuis le domaine 'security' #}
                         {{ error.messageKey|trans(error.messageData, 'security') }}
                     </div>
                 {% endif %}
 
+                {# Champ Email / Identifiant #}
                 <div class="mb-4">
                     <label for="inputEmail" class="form-label fw-bold text-secondary small">IDENTIFIANT / EMAIL PRO</label>
                     <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control form-control-lg" autocomplete="email" required autofocus placeholder="prenom.nom@immosync.fr">
                 </div>
 
+                {# Champ Mot de passe #}
                 <div class="mb-4">
                     <label for="inputPassword" class="form-label fw-bold text-secondary small">MOT DE PASSE</label>
                     <input type="password" name="password" id="inputPassword" class="form-control form-control-lg" autocomplete="current-password" required placeholder="••••••••">
                 </div>
 
+                {# Token CSRF pour la sécurité du formulaire #}
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
+                {# Case à cocher : Se souvenir de moi #}
                 <div class="mb-5">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="_remember_me" id="_remember_me">
@@ -95,10 +110,12 @@
                     </div>
                 </div>
 
+                {# Bouton de soumission du formulaire #}
                 <button class="btn btn-primary btn-lg w-100 py-3 fw-bold rounded-3 shadow-sm" type="submit">
                     ACCÉDER AU PORTAIL <i class="bi bi-chevron-right ms-2"></i>
                 </button>
 
+                {# Lien vers la page d'inscription pour les nouveaux utilisateurs #}
                 <div class="text-center mt-5">
                     <p class="text-muted mb-2">Première connexion ?</p>
                     <a href="{{ path('app_register') }}" class="btn btn-outline-primary rounded-pill px-5 fw-bold">
@@ -107,6 +124,7 @@
                 </div>
             </form>
 
+            {# Footer avec copyright #}
             <p class="text-center mt-5 text-muted small opacity-50">
                 &copy; {{ "now"|date("Y") }} IMMOSYNC - Gestion Immobilière Digitalisée
             </p>

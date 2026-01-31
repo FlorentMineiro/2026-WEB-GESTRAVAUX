@@ -9,6 +9,15 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class HomeController extends AbstractController
 {
+    /**
+     * Affiche la page d'accueil du portail de gestion des travaux.
+     * 
+     * Cette page présente les différents rôles disponibles dans l'application
+     * (Inspecteur, Propriétaire, Entrepreneur, etc.) et permet à l'utilisateur
+     * de choisir son profil d'accès.
+     * 
+     * @return Response La page d'accueil avec les choix de rôles
+     */
     #[Route('/', name: 'app_home')]
     public function index(): Response
     {

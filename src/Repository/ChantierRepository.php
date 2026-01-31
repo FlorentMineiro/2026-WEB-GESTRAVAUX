@@ -7,10 +7,22 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * Repository pour l'entité Chantier.
+ * 
+ * Permet d'effectuer des requêtes personnalisées sur la table chantier.
+ * Hérite des méthodes de base (find, findAll, findBy, etc.) de ServiceEntityRepository.
+ * 
  * @extends ServiceEntityRepository<Chantier>
  */
 class ChantierRepository extends ServiceEntityRepository
 {
+    /**
+     * Constructeur du repository.
+     * 
+     * Initialise le repository avec l'entité Chantier.
+     * 
+     * @param ManagerRegistry $registry Le gestionnaire de registre Doctrine
+     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Chantier::class);

@@ -33,16 +33,32 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
+    /**
+     * Récupère l'identifiant unique de l'utilisateur.
+     * 
+     * @return int|null L'ID de l'utilisateur ou null s'il n'est pas encore persisté
+     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    /**
+     * Récupère l'adresse email de l'utilisateur.
+     * 
+     * @return string|null L'email de l'utilisateur
+     */
     public function getEmail(): ?string
     {
         return $this->email;
     }
 
+    /**
+     * Définit l'adresse email de l'utilisateur.
+     * 
+     * @param string $email La nouvelle adresse email
+     * @return static L'instance courante pour le chaînage de méthodes
+     */
     public function setEmail(string $email): static
     {
         $this->email = $email;
@@ -61,7 +77,14 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
+     * Récupère les rôles de l'utilisateur.
+     * 
+     * Retourne tous les rôles assignés à l'utilisateur.
+     * ROLE_USER est automatiquement ajouté pour garantir que chaque utilisateur
+     * possède au moins un rôle de base.
+     * 
      * @see UserInterface
+     * @return array<string> Liste unique des rôles de l'utilisateur
      */
     public function getRoles(): array
     {
@@ -73,7 +96,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @param list<string> $roles
+     * Définit les rôles de l'utilisateur.
+     * 
+     * @param list<string> $roles Liste des rôles à assigner (ex: ['ROLE_INSPECTOR'])
+     * @return static L'instance courante pour le chaînage de méthodes
      */
     public function setRoles(array $roles): static
     {
@@ -83,13 +109,25 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
+     * Récupère le mot de passe hashé de l'utilisateur.
+     * 
      * @see PasswordAuthenticatedUserInterface
+     * @return string|null Le mot de passe hashé
      */
     public function getPassword(): ?string
     {
         return $this->password;
     }
 
+    /**
+     * Définit le mot de passe hashé de l'utilisateur.
+     * 
+     * ATTENTION: Le mot de passe doit être hashé avant d'être passé à cette méthode.
+     * Utilisez UserPasswordHasherInterface pour hasher le mot de passe en clair.
+     * 
+     * @param string $password Le mot de passe hashé
+     * @return static L'instance courante pour le chaînage de méthodes
+     */
     public function setPassword(string $password): static
     {
         $this->password = $password;
@@ -98,7 +136,13 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
+     * Sérialise l'utilisateur pour le stockage en session.
+     * 
+     * Pour des raisons de sécurité, le mot de passe hashé est remplacé par un hash CRC32C
+     * afin d'éviter de stocker le hash réel du mot de passe dans la session.
+     * Fonctionnalité supportée depuis Symfony 7.3.
+     * 
+     * @return array Les données sérialisées de l'utilisateur
      */
     public function __serialize(): array
     {
@@ -108,6 +152,15 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $data;
     }
 
+    /**
+     * Efface les données sensibles temporaires.
+     * 
+     * Cette méthode est appelée après l'authentification pour nettoyer
+     * les données sensibles comme le mot de passe en clair.
+     * 
+     * @deprecated Cette méthode sera supprimée lors de la migration vers Symfony 8
+     * @return void
+     */
     #[\Deprecated]
     public function eraseCredentials(): void
     {

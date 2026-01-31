@@ -7,10 +7,22 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * Repository pour l'entité Inspecteur.
+ * 
+ * Permet d'effectuer des requêtes personnalisées sur la table inspecteur.
+ * Utilisé notamment pour trouver un inspecteur par son email (lien avec la table utilisateur).
+ * 
  * @extends ServiceEntityRepository<Inspecteur>
  */
 class InspecteurRepository extends ServiceEntityRepository
 {
+    /**
+     * Constructeur du repository.
+     * 
+     * Initialise le repository avec l'entité Inspecteur.
+     * 
+     * @param ManagerRegistry $registry Le gestionnaire de registre Doctrine
+     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Inspecteur::class);
