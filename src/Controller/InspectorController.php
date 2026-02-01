@@ -34,67 +34,49 @@ class InspectorController extends AbstractController
     }
 
     #[Route('/inspector/chantier/{id}', name: 'app_inspector_details')]
-    public function details(
-        int $id,
-        Request $request,
-        ChantierRepository $chantierRepo,
-        InspecteurRepository $inspecteurRepo,
-        EntityManagerInterface $em,
-        SluggerInterface $slugger
-    ): Response {
+    public function details(int $id, Request $request, ChantierRepository $chantierRepo, InspecteurRepository $inspecteurRepo, EntityManagerInterface $em, SluggerInterface $slugger): Response
+    {
         $user = $this->getUser();
         $inspecteur = $inspecteurRepo->findOneBy(['emailI' => $user->getUserIdentifier()]);
-
-        // 1. On récupère le chantier
         $chantier = $chantierRepo->find($id);
 
         if (!$chantier || $chantier->getInspecteur() !== $inspecteur) {
-            throw $this->createNotFoundException('Ce chantier n\'existe pas ou ne vous est pas assigné.');
+            throw $this->createNotFoundException('Accès refusé.');
         }
 
-        // 2. On prépare le formulaire
         $document = new Documents();
         $form = $this->createForm(DocumentType::class, $document);
         $form->handleRequest($request);
 
-        // 3. LE BLOC QUI ENREGISTRE (On le rallume !)
+        // --- ON ENLÈVE LE DD() ICI POUR QUE ÇA ENREGISTRE ---
         if ($form->isSubmitted() && $form->isValid()) {
             $fichier = $form->get('fichier')->getData();
-
             if ($fichier) {
                 $originalFilename = pathinfo($fichier->getClientOriginalName(), PATHINFO_FILENAME);
                 $safeFilename = $slugger->slug($originalFilename);
                 $newFilename = $safeFilename.'-'.uniqid().'.'.$fichier->guessExtension();
 
                 try {
-                    // On déplace le fichier physiquement
-                    $fichier->move(
-                        $this->getParameter('kernel.project_dir') . '/public/uploads/documents',
-                        $newFilename
-                    );
+                    $fichier->move($this->getParameter('kernel.project_dir') . '/public/uploads/documents', $newFilename);
 
-                    // On remplit l'objet Document
+                    // On remplit l'entité Document
                     $document->setNomFichier($form->get('nomFichier')->getData());
                     $document->setCheminStockage($newFilename);
                     $document->setTypeFichier($fichier->guessExtension());
                     $document->setDateUpload(new \DateTime());
-                    $document->setInspecteur($inspecteur); // On lie l'inspecteur
+                    $document->setInspecteur($inspecteur);
 
                     $em->persist($document);
 
-                    // ON LIE LE DOCUMENT AU CHANTIER (C'est ça qui manquait !)
+                    // TRÈS IMPORTANT : On lie le chantier à ce nouveau document
+                    // Cela remplacera le lien vers "En attente"
                     $chantier->setDocuments($document);
 
-                    // On envoie tout en base de données
                     $em->flush();
-
-                    $this->addFlash('success', 'Génial ! Le document est bien enregistré.');
-
-                    // On recharge la page pour voir le changement
+                    $this->addFlash('success', 'Document ajouté !');
                     return $this->redirectToRoute('app_inspector_details', ['id' => $id]);
-
                 } catch (\Exception $e) {
-                    $this->addFlash('danger', 'Oups, l\'upload a échoué.');
+                    $this->addFlash('danger', 'Erreur d\'upload.');
                 }
             }
         }

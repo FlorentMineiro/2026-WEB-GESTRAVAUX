@@ -1,20 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{# 1. Utilisation du nom exact de ta clé primaire #}
 {% block title %}Détails Chantier #{{ chantier.idChantier }}{% endblock %}
 
 {% block body %}
-    {# On s'assure que le style est propre et les icônes présentes #}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
     <div class="container py-4">
-        {# Barre de navigation haute #}
         <div class="mb-4 d-flex justify-content-between align-items-center">
             <a href="{{ path('app_inspector') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left"></i> Retour à mes inspections
             </a>
 
-            {# Gestion des messages de succès/erreur après l'upload #}
             {% for label, messages in app.flashes %}
                 {% for message in messages %}
                     <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show mb-0 py-2" role="alert">
@@ -26,24 +22,19 @@
         </div>
 
         <div class="row g-4">
-            {# --- COLONNE GAUCHE : INFOS GÉNÉRALES --- #}
             <div class="col-12 col-lg-7">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white py-3">
-                        <h1 class="h4 mb-0 fw-bold text-primary">
-                            <i class="bi bi-info-circle me-2"></i>Informations Générales
-                        </h1>
+                        <h1 class="h4 mb-0 fw-bold text-primary"><i class="bi bi-info-circle me-2"></i>Informations Générales</h1>
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-6">
                                 <label class="small text-muted text-uppercase fw-bold">Statut</label>
                                 <div>
-                                    {% if chantier.estTermine %}
-                                        <span class="badge bg-success rounded-pill">Terminé</span>
-                                    {% else %}
-                                        <span class="badge bg-primary rounded-pill">En cours d'inspection</span>
-                                    {% endif %}
+                                    <span class="badge {{ chantier.estTermine ? 'bg-success' : 'bg-primary' }} rounded-pill">
+                                        {{ chantier.estTermine ? 'Terminé' : 'En cours d\'inspection' }}
+                                    </span>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -51,71 +42,43 @@
                                 <p class="fw-bold">{{ chantier.dateCreation ? chantier.dateCreation|date('d/m/Y') : 'Non renseignée' }}</p>
                             </div>
                         </div>
-
                         <hr>
-
                         <h6 class="fw-bold"><i class="bi bi-house-fill me-2"></i>Le Bien</h6>
                         <p class="mb-1 fw-medium">{{ chantier.bien.adresseB }}</p>
                         <p class="text-muted small">{{ chantier.bien.codePostalB }} {{ chantier.bien.villeB }}</p>
-
-                        <hr>
-
-                        <h6 class="fw-bold"><i class="bi bi-person-fill me-2"></i>Propriétaire</h6>
-                        <p class="mb-0">{{ chantier.proprietaire.nomP }} {{ chantier.proprietaire.prenomP }}</p>
-                        <a href="tel:{{ chantier.proprietaire.telP }}" class="small text-decoration-none">
-                            <i class="bi bi-telephone"></i> {{ chantier.proprietaire.telP }}
-                        </a>
                     </div>
                 </div>
 
-                {# --- SECTION DOCUMENTS / PHOTOS --- #}
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-pdf me-2"></i>Documents & Photos</h6>
-                        {# Ce bouton ouvre la modale située en bas #}
+                        <h6 class="mb-0 fw-bold">Documents & Photos</h6>
                         <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#uploadModal">
                             <i class="bi bi-plus-lg me-1"></i> Ajouter
                         </button>
                     </div>
                     <div class="card-body">
-                        {# On vérifie si un document existe et s'il est réellement uploadé (pas "En attente") #}
                         {% if chantier.documents and chantier.documents.nomFichier != "En attente" %}
                             <div class="d-flex align-items-center p-3 border rounded shadow-sm bg-light">
-                                <div class="flex-shrink-0 me-3">
-                                    {% if chantier.documents.typeFichier|lower == 'pdf' %}
-                                        <i class="bi bi-file-earmark-pdf-fill text-danger fs-1"></i>
-                                    {% else %}
-                                        <i class="bi bi-image-fill text-primary fs-1"></i>
-                                    {% endif %}
-                                </div>
+                                <i class="bi {{ chantier.documents.typeFichier|lower == 'pdf' ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-image-fill text-primary' }} fs-1 me-3"></i>
                                 <div class="flex-grow-1">
                                     <h6 class="mb-0 fw-bold">{{ chantier.documents.nomFichier }}</h6>
                                     <small class="text-muted">Format : {{ chantier.documents.typeFichier|upper }}</small>
                                 </div>
-                                <div>
-                                    {# Correction chemin_stockage : Twig appellera getCheminStockage() #}
-                                    <a href="{{ asset('uploads/documents/' ~ chantier.documents.cheminStockage) }}"
-                                       target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
-                                        <i class="bi bi-eye me-1"></i> Voir
-                                    </a>
-                                </div>
+                                <a href="{{ asset('uploads/documents/' ~ chantier.documents.cheminStockage) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">Voir</a>
                             </div>
                         {% else %}
-                            <div class="text-center py-4">
-                                <i class="bi bi-cloud-upload text-muted fs-1"></i>
-                                <p class="text-muted small mt-2">Aucun document joint pour le moment.</p>
+                            <div class="text-center py-4 text-muted">
+                                <i class="bi bi-cloud-upload fs-1"></i>
+                                <p class="small mt-2">Aucun document joint pour le moment.</p>
                             </div>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
-            {# --- COLONNE DROITE : LOCALISATION (MAP) --- #}
             <div class="col-12 col-lg-5">
                 <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
-                    <div class="card-header bg-white py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-geo-alt-fill me-2"></i>Localisation sur site</h6>
-                    </div>
+                    <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold">Localisation</h6></div>
                     <div class="card-body p-0">
                         <div id="map" style="height: 400px;" class="rounded-bottom"></div>
                     </div>
@@ -124,56 +87,54 @@
         </div>
     </div>
 
-    {# --- MODALE BOOTSTRAP POUR L'UPLOAD --- #}
-    <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    {# --- MODALE D'UPLOAD (VERSION SÉCURISÉE) --- #}
+    <div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title fw-bold" id="uploadModalLabel">Ajouter un document</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title fw-bold">Ajouter un document</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                {{ form_start(form) }}
+
+                {# AJOUT DE 'novalidate' POUR ÉVITER LES BLOCAGES SILENCIEUX #}
+                {{ form_start(form, {'attr': {'id': 'form-upload', 'novalidate': 'novalidate'}}) }}
                 <div class="modal-body">
                     <div class="mb-3">
-                        {{ form_label(form.nomFichier, 'Nommez le fichier') }}
-                        {{ form_widget(form.nomFichier, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Photo façade'}}) }}
+                        {{ form_label(form.nomFichier) }}
+                        {{ form_widget(form.nomFichier, {'attr': {'class': 'form-control'}}) }}
                     </div>
                     <div class="mb-3">
-                        {{ form_label(form.fichier, 'Sélectionnez le document') }}
+                        {{ form_label(form.fichier) }}
                         {{ form_widget(form.fichier, {'attr': {'class': 'form-control'}}) }}
-                    </div>
-                    <div class="alert alert-info py-2 small">
-                        <i class="bi bi-info-circle me-1"></i> Formats acceptés : PDF, JPG, PNG (Max 5Mo)
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4">Lancer l'envoi</button>
+                    {# ON S'ASSURE QUE C'EST BIEN UN TYPE SUBMIT #}
+                    <button type="submit" id="btn-submit" class="btn btn-primary btn-sm px-4">Lancer l'envoi</button>
                 </div>
                 {{ form_end(form) }}
             </div>
         </div>
     </div>
 
-    {# --- SCRIPTS POUR LA CARTE (LEAFLET) --- #}
+    {# SCRIPTS #}
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
+        // TEST DE CLIC POUR SAVOIR SI TON BOUTON REAGIT
+        document.getElementById('form-upload').onsubmit = function() {
+            console.log("Formulaire envoyé !");
+        };
+
         const adresse = "{{ chantier.bien.adresseB }}, {{ chantier.bien.villeB }}";
         fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.length > 0) {
-                    const lat = data[0].lat;
-                    const lon = data[0].lon;
-                    const map = L.map('map').setView([lat, lon], 15);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: '© OpenStreetMap'
-                    }).addTo(map);
-                    L.marker([lat, lon]).addTo(map).bindPopup("<b>Site d'inspection</b><br>" + adresse).openPopup();
-                } else {
-                    document.getElementById('map').innerHTML = "<div class='p-5 text-center text-muted'>Adresse introuvable sur la carte.</div>";
-                }
-            });
+            .then(res => res.json()).then(data => {
+            if (data.length > 0) {
+                const map = L.map('map').setView([data[0].lat, data[0].lon], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+                L.marker([data[0].lat, data[0].lon]).addTo(map).bindPopup(adresse).openPopup();
+            }
+        });
     </script>
 {% endblock %}

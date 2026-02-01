@@ -1,4 +1,5 @@
 services:
+  # --- TA BASE DE DONNÉES (Inchangée) ---
   database:
     container_name: immosync-db
     image: mariadb:10.11.2
@@ -14,6 +15,26 @@ services:
     networks:
       - immosync_network
 
+  # --- TON APPLICATION SYMFONY (L'ajout nécessaire) ---
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: immosync-app
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    environment:
+      # On pointe vers le service "database" de Docker
+      DATABASE_URL: "mysql://root:root@database:3306/immosync_db?serverVersion=mariadb-10.11.2"
+    depends_on:
+      - database
+    networks:
+      - immosync_network
+
+  # --- TON PHPMYADMIN (Inchangé) ---
   phpmyadmin:
     container_name: immosync-pma
     image: phpmyadmin/phpmyadmin
@@ -31,3 +52,4 @@ services:
 
 networks:
   immosync_network:
+    driver: bridge
