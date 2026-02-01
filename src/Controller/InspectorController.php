@@ -45,18 +45,19 @@ class InspectorController extends AbstractController
         $user = $this->getUser();
         $inspecteur = $inspecteurRepo->findOneBy(['emailI' => $user->getUserIdentifier()]);
 
-        // --- MÉTHODE LA PLUS SÛRE ---
-        // find($id) cherche la clé primaire peu importe son nom
+        // 1. On récupère le chantier
         $chantier = $chantierRepo->find($id);
 
         if (!$chantier || $chantier->getInspecteur() !== $inspecteur) {
             throw $this->createNotFoundException('Ce chantier n\'existe pas ou ne vous est pas assigné.');
         }
 
+        // 2. On prépare le formulaire
         $document = new Documents();
         $form = $this->createForm(DocumentType::class, $document);
         $form->handleRequest($request);
 
+        // 3. LE BLOC QUI ENREGISTRE (On le rallume !)
         if ($form->isSubmitted() && $form->isValid()) {
             $fichier = $form->get('fichier')->getData();
 
@@ -66,28 +67,35 @@ class InspectorController extends AbstractController
                 $newFilename = $safeFilename.'-'.uniqid().'.'.$fichier->guessExtension();
 
                 try {
+                    // On déplace le fichier physiquement
                     $fichier->move(
                         $this->getParameter('kernel.project_dir') . '/public/uploads/documents',
                         $newFilename
                     );
 
-                    // --- AJUSTEMENT SELON TON ENTITÉ ---
+                    // On remplit l'objet Document
                     $document->setNomFichier($form->get('nomFichier')->getData());
-                    $document->setCheminStockage($newFilename); // "Stockage" avec un k
+                    $document->setCheminStockage($newFilename);
                     $document->setTypeFichier($fichier->guessExtension());
                     $document->setDateUpload(new \DateTime());
-                    $document->setInspecteur($inspecteur); // On lie l'inspecteur automatiquement
+                    $document->setInspecteur($inspecteur); // On lie l'inspecteur
 
                     $em->persist($document);
+
+                    // ON LIE LE DOCUMENT AU CHANTIER (C'est ça qui manquait !)
                     $chantier->setDocuments($document);
+
+                    // On envoie tout en base de données
                     $em->flush();
 
-                    $this->addFlash('success', 'Document ajouté avec succès !');
-                } catch (\Exception $e) {
-                    $this->addFlash('danger', 'Erreur lors de l\'upload du fichier.');
-                }
+                    $this->addFlash('success', 'Génial ! Le document est bien enregistré.');
 
-                return $this->redirectToRoute('app_inspector_details', ['id' => $id]);
+                    // On recharge la page pour voir le changement
+                    return $this->redirectToRoute('app_inspector_details', ['id' => $id]);
+
+                } catch (\Exception $e) {
+                    $this->addFlash('danger', 'Oups, l\'upload a échoué.');
+                }
             }
         }
 
