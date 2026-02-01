@@ -27,12 +27,15 @@ class InspectorController extends AbstractController
         }
 
         // 3. Récupération de la liste des chantiers
+
         $chantiers = $chantierRepo->findBy(['inspecteur' => $inspecteur]);
+
 
         return $this->render('inspector/inspector.html.twig', [
             'chantiers' => $chantiers,
             'inspecteur' => $inspecteur
         ]);
+
     }
 
     /**
@@ -44,10 +47,10 @@ class InspectorController extends AbstractController
         $user = $this->getUser();
         $inspecteur = $inspecteurRepo->findOneBy(['emailI' => $user->getUserIdentifier()]);
 
-        // --- CORRECTION ICI ---
-        // On utilise 'idChantier' au lieu de 'id' car c'est le nom dans ton entité
+        // --- LA CORRECTION EST ICI ---
+        // On utilise 'id_chantier' car Doctrine cherche le nom de la variable PHP
         $chantier = $chantierRepo->findOneBy([
-            'idChantier' => $id,
+            'id_chantier' => $id, // On utilise l'underscore ici
             'inspecteur' => $inspecteur
         ]);
 

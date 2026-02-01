@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 class Prestation
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // Utilise AUTO_INCREMENT natif de MySQL - essentiel pour la compatibilité avec phpMyAdmin (préserve les IDs lors des imports/exports)
     #[ORM\Column(name: "id_prestation")]
     private ?int $id_Prestation = null;
 

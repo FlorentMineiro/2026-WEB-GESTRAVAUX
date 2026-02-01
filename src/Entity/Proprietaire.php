@@ -12,9 +12,9 @@ use Doctrine\ORM\Mapping as ORM;
 class Proprietaire
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // Utilise AUTO_INCREMENT natif de MySQL - essentiel pour la compatibilité avec phpMyAdmin (préserve les IDs lors des imports/exports)
     #[ORM\Column(name: "id_proprietaire")]
-    private ?int $id_Proprietaire = null;
+    private ?int $id_proprietaire = null;
 
     /**
      * @param Collection $chantiers
@@ -29,7 +29,7 @@ class Proprietaire
 
     public function getIdProprietaire(): ?int
     {
-        return $this->id_Proprietaire;
+        return $this->id_proprietaire;
     }
 
 

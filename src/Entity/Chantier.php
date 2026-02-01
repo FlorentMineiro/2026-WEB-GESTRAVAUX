@@ -11,13 +11,13 @@ use Doctrine\ORM\Mapping as ORM;
 class Chantier
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // Utilise AUTO_INCREMENT natif de MySQL - essentiel pour la compatibilité avec phpMyAdmin (préserve les IDs lors des imports/exports)
     #[ORM\Column(name: "id_chantier")]
-    private ?int $id_Chantier = null;
+    private ?int $id_chantier = null;
 
     public function getIdChantier(): ?int
     {
-        return $this->id_Chantier;
+        return $this->id_chantier;
     }
 
 

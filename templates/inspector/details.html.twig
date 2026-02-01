@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails Chantier #{{ chantier.idChantier }}{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        {# Bouton retour vers la liste #}
+        <div class="mb-4">
+            <a href="{{ path('app_inspector') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Retour à mes inspections
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {# Colonne Gauche : Infos Bien et Propriétaire #}
+            <div class="col-12 col-lg-7">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h1 class="h4 mb-0 fw-bold text-primary">
+                            <i class="bi bi-info-circle me-2"></i>Informations Générales
+                        </h1>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="small text-muted text-uppercase fw-bold">Statut</label>
+                                <div>
+                                    {% if chantier.estTermine %}
+                                        <span class="badge bg-success rounded-pill">Terminé</span>
+                                    {% else %}
+                                        <span class="badge bg-primary rounded-pill">En cours d'inspection</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted text-uppercase fw-bold">Date Création</label>
+                                <p class="fw-bold">{{ chantier.dateCreation|date('d/m/Y') }}</p>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h6 class="fw-bold"><i class="bi bi-house-fill me-2"></i>Le Bien</h6>
+                        <p class="mb-1">{{ chantier.bien.adresseB }}</p>
+                        <p class="text-muted">{{ chantier.bien.codePostalB }} {{ chantier.bien.villeB }}</p>
+
+                        <hr>
+
+                        <h6 class="fw-bold"><i class="bi bi-person-fill me-2"></i>Propriétaire</h6>
+                        <p class="mb-0">{{ chantier.proprietaire.nomP }} {{ chantier.proprietaire.prenomP }}</p>
+                        <a href="tel:{{ chantier.proprietaire.telP }}" class="small text-decoration-none">
+                            <i class="bi bi-telephone"></i> {{ chantier.proprietaire.telP }}
+                        </a>
+                    </div>
+                </div>
+
+                {# Section Documents / Photos #}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-pdf me-2"></i>Documents & Photos</h6>
+                        <button class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ajouter</button>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small text-center my-3">Aucun document joint pour le moment.</p>
+                    </div>
+                </div>
+            </div>
+
+            {# Colonne Droite : La Map #}
+            <div class="col-12 col-lg-5">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-geo-alt-fill me-2"></i>Localisation</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        {# Div pour la carte Leaflet #}
+                        <div id="map" style="height: 400px;" class="rounded-bottom"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Scripts pour la Map (Leaflet) #}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // On récupère l'adresse pour le géocodage
+        const adresse = "{{ chantier.bien.adresseB }}, {{ chantier.bien.villeB }}";
+
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.length > 0) {
+                    const lat = data[0].lat;
+                    const lon = data[0].lon;
+                    const map = L.map('map').setView([lat, lon], 15);
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap'
+                    }).addTo(map);
+
+                    L.marker([lat, lon]).addTo(map)
+                        .bindPopup("<b>Lieu de l'inspection</b><br>" + adresse)
+                        .openPopup();
+                } else {
+                    document.getElementById('map').innerHTML = "<div class='p-5 text-center text-muted'>Adresse introuvable sur la carte.</div>";
+                }
+            });
+    </script>
+{% endblock %}

@@ -11,7 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 class CategorieE
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // Utilise AUTO_INCREMENT natif de MySQL - essentiel pour la compatibilité avec phpMyAdmin (préserve les IDs lors des imports/exports)
     #[ORM\Column(name: "id_categorie_entrepreneur")]
     private ?int $id_Categorie_Entrepreneur = null;
 

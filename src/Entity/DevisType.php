@@ -12,13 +12,13 @@ use Doctrine\ORM\Mapping as ORM;
 class DevisType
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // Utilise AUTO_INCREMENT natif de MySQL - essentiel pour la compatibilité avec phpMyAdmin (préserve les IDs lors des imports/exports)
     #[ORM\Column(name: "id_devistype")]
-    private ?int $id_DevisType = null;
+    private ?int $id_devistype = null;
 
     public function getIdDevisType(): ?int
     {
-        return $this->id_DevisType;
+        return $this->id_devistype;
     }
     #[ORM\ManyToOne(targetEntity: Inspecteur::class)]
     #[ORM\JoinColumn(name: "id_inspecteur", referencedColumnName: "id_inspecteur", nullable: false)]
