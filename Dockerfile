@@ -1,5 +1,15 @@
 FROM php:8.2-fpm
 
+# Installation des dépendances système (si nécessaire)
+RUN apt-get update && apt-get install -y \
+    libmagic-dev
+
+# C'EST ICI QUE TU AJOUTES LA COMMANDE :
+RUN docker-php-ext-install fileinfo
+
+# Le reste de ton Dockerfile...
+WORKDIR /var/www/html
+
 # Installation des dépendances système et des extensions PHP
 RUN apt-get update && apt-get install -y \
     libpng-dev \
