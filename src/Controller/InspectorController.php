@@ -81,9 +81,11 @@ class InspectorController extends AbstractController
             }
         }
 
+        // À la toute fin de la méthode details()
+        // Dans InspectorController.php, à la toute fin de la fonction details()
         return $this->render('inspector/details.html.twig', [
             'chantier' => $chantier,
             'form' => $form->createView(),
-        ]);
+        ], new Response(null, $form->isSubmitted() && !$form->isValid() ? 422 : 200));
     }
 }

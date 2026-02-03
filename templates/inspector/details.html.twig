@@ -23,9 +23,12 @@
 
         <div class="row g-4">
             <div class="col-12 col-lg-7">
+
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white py-3">
-                        <h1 class="h4 mb-0 fw-bold text-primary"><i class="bi bi-info-circle me-2"></i>Informations Générales</h1>
+                        <h1 class="h4 mb-0 fw-bold text-primary">
+                            <i class="bi bi-info-circle me-2"></i>Informations Générales
+                        </h1>
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
@@ -57,14 +60,23 @@
                         </button>
                     </div>
                     <div class="card-body">
+                        {# On vérifie si un document est lié et s'il est valide #}
                         {% if chantier.documents and chantier.documents.nomFichier != "En attente" %}
                             <div class="d-flex align-items-center p-3 border rounded shadow-sm bg-light">
+                                {# Utilisation de Fileinfo via typeFichier pour choisir l'icône #}
                                 <i class="bi {{ chantier.documents.typeFichier|lower == 'pdf' ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-image-fill text-primary' }} fs-1 me-3"></i>
+
                                 <div class="flex-grow-1">
                                     <h6 class="mb-0 fw-bold">{{ chantier.documents.nomFichier }}</h6>
                                     <small class="text-muted">Format : {{ chantier.documents.typeFichier|upper }}</small>
                                 </div>
-                                <a href="{{ asset('uploads/documents/' ~ chantier.documents.cheminStockage) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">Voir</a>
+
+                                {# Lien vers le fichier dans public/uploads/documents/ #}
+                                <a href="{{ asset('uploads/documents/' ~ chantier.documents.cheminStockage) }}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-primary rounded-pill">
+                                    Voir le document
+                                </a>
                             </div>
                         {% else %}
                             <div class="text-center py-4 text-muted">
@@ -78,7 +90,9 @@
 
             <div class="col-12 col-lg-5">
                 <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
-                    <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold">Localisation</h6></div>
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 fw-bold">Localisation</h6>
+                    </div>
                     <div class="card-body p-0">
                         <div id="map" style="height: 400px;" class="rounded-bottom"></div>
                     </div>
@@ -87,7 +101,6 @@
         </div>
     </div>
 
-    {# --- MODALE D'UPLOAD (VERSION SÉCURISÉE) --- #}
     <div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
@@ -96,45 +109,60 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
 
-                {# AJOUT DE 'novalidate' POUR ÉVITER LES BLOCAGES SILENCIEUX #}
-                {{ form_start(form, {'attr': {'id': 'form-upload', 'novalidate': 'novalidate'}}) }}
+                {# Symfony gère automatiquement l'enctype multipart/form-data ici #}
+                {{ form_start(form, {'attr': {'id': 'form-upload'}}) }}
                 <div class="modal-body">
+
+                    {# AFFICHAGE DES ERREURS (Indispensable pour débugger l'upload) #}
+                    {% if not form.vars.valid %}
+                        <div class="alert alert-danger small">
+                            {{ form_errors(form) }}
+                            {{ form_errors(form.nomFichier) }}
+                            {{ form_errors(form.fichier) }}
+                        </div>
+                    {% endif %}
+
                     <div class="mb-3">
-                        {{ form_label(form.nomFichier) }}
-                        {{ form_widget(form.nomFichier, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_label(form.nomFichier, 'Nom du document', {'label_attr': {'class': 'small fw-bold'}}) }}
+                        {{ form_widget(form.nomFichier, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Diagnostic DPE'}}) }}
                     </div>
+
                     <div class="mb-3">
-                        {{ form_label(form.fichier) }}
+                        {{ form_label(form.fichier, 'Sélectionner le fichier (PDF, JPG, PNG)', {'label_attr': {'class': 'small fw-bold'}}) }}
                         {{ form_widget(form.fichier, {'attr': {'class': 'form-control'}}) }}
+                        <div class="form-text small">Taille max recommandée : 20 Mo.</div>
                     </div>
                 </div>
+
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
-                    {# ON S'ASSURE QUE C'EST BIEN UN TYPE SUBMIT #}
-                    <button type="submit" id="btn-submit" class="btn btn-primary btn-sm px-4">Lancer l'envoi</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4">
+                        <i class="bi bi-upload me-1"></i> Envoyer
+                    </button>
                 </div>
                 {{ form_end(form) }}
             </div>
         </div>
     </div>
 
-    {# SCRIPTS #}
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        // TEST DE CLIC POUR SAVOIR SI TON BOUTON REAGIT
-        document.getElementById('form-upload').onsubmit = function() {
-            console.log("Formulaire envoyé !");
-        };
 
+    <script>
+        // Géocodage de l'adresse du bien
         const adresse = "{{ chantier.bien.adresseB }}, {{ chantier.bien.villeB }}";
         fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}`)
-            .then(res => res.json()).then(data => {
-            if (data.length > 0) {
-                const map = L.map('map').setView([data[0].lat, data[0].lon], 15);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-                L.marker([data[0].lat, data[0].lon]).addTo(map).bindPopup(adresse).openPopup();
-            }
-        });
+            .then(res => res.json())
+            .then(data => {
+                if (data.length > 0) {
+                    const map = L.map('map').setView([data[0].lat, data[0].lon], 15);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap'
+                    }).addTo(map);
+                    L.marker([data[0].lat, data[0].lon]).addTo(map)
+                        .bindPopup("<b>{{ chantier.bien.adresseB }}</b><br>{{ chantier.bien.villeB }}")
+                        .openPopup();
+                }
+            });
     </script>
 {% endblock %}
