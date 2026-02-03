@@ -48,44 +48,55 @@ class InspectorController extends AbstractController
         $form = $this->createForm(DocumentType::class, $document);
         $form->handleRequest($request);
 
-        // --- ON ENLÈVE LE DD() ICI POUR QUE ÇA ENREGISTRE ---
         if ($form->isSubmitted() && $form->isValid()) {
             $fichier = $form->get('fichier')->getData();
             if ($fichier) {
                 $originalFilename = pathinfo($fichier->getClientOriginalName(), PATHINFO_FILENAME);
                 $safeFilename = $slugger->slug($originalFilename);
-                $newFilename = $safeFilename.'-'.uniqid().'.'.$fichier->guessExtension();
+
+                // On récupère l'extension. Si Fileinfo bug, on met 'bin' par défaut.
+                $extension = $fichier->guessExtension() ?? $fichier->getClientOriginalExtension();
+                $newFilename = $safeFilename.'-'.uniqid().'.'.$extension;
 
                 try {
-                    $fichier->move($this->getParameter('kernel.project_dir') . '/public/uploads/documents', $newFilename);
+                    // Déplacement du fichier dans public/uploads/documents
+                    $fichier->move(
+                        $this->getParameter('kernel.project_dir') . '/public/uploads/documents',
+                        $newFilename
+                    );
 
-                    // On remplit l'entité Document
                     $document->setNomFichier($form->get('nomFichier')->getData());
                     $document->setCheminStockage($newFilename);
-                    $document->setTypeFichier($fichier->guessExtension());
+                    $document->setTypeFichier($extension);
                     $document->setDateUpload(new \DateTime());
                     $document->setInspecteur($inspecteur);
 
                     $em->persist($document);
 
-                    // TRÈS IMPORTANT : On lie le chantier à ce nouveau document
-                    // Cela remplacera le lien vers "En attente"
+                    // Mise à jour du chantier avec le nouveau document
                     $chantier->setDocuments($document);
 
                     $em->flush();
-                    $this->addFlash('success', 'Document ajouté !');
+
+                    $this->addFlash('success', 'Document ajouté avec succès !');
+
+                    // Redirection : Turbo adore ça après un POST réussi (Code 303/302)
                     return $this->redirectToRoute('app_inspector_details', ['id' => $id]);
+
                 } catch (\Exception $e) {
-                    $this->addFlash('danger', 'Erreur d\'upload.');
+                    $this->addFlash('danger', 'Erreur lors de l\'enregistrement : ' . $e->getMessage());
                 }
             }
         }
 
-        // À la toute fin de la méthode details()
-        // Dans InspectorController.php, à la toute fin de la fonction details()
+        // --- GESTION DE LA RÉPONSE POUR TURBO ---
+        // Si le formulaire est soumis mais INVALIDE, on doit renvoyer un code 422.
+        // Sinon, on renvoie un code 200 classique.
+        $status = ($form->isSubmitted() && !$form->isValid()) ? 422 : 200;
+
         return $this->render('inspector/details.html.twig', [
             'chantier' => $chantier,
             'form' => $form->createView(),
-        ], new Response(null, $form->isSubmitted() && !$form->isValid() ? 422 : 200));
+        ], new Response(null, $status));
     }
 }
