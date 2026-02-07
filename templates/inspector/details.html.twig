@@ -52,7 +52,66 @@
                     </div>
                 </div>
 
-                {# --- Section Documents & Photos (MISE À JOUR AVEC SUPPRESSION) --- #}
+                {# --- NOUVELLE SECTION : Rapport d'Inspection Adaptatif --- #}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-ui-checks-grid me-2 text-primary"></i>Observations terrain</h6>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapseObservations">
+                            <i class="bi bi-pencil me-1"></i> Modifier le rapport
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="p-3 bg-light rounded border mb-0">
+                            {{ chantier.observations|default('Aucun rapport saisi pour le moment.')|nl2br }}
+                        </div>
+
+                        <div class="collapse mt-4" id="collapseObservations">
+                            <form action="{{ path('app_inspector_save_observations', {'id': chantier.idChantier}) }}" method="POST">
+                                <label class="small fw-bold mb-2">Activer les catégories spécifiques :</label>
+                                <div class="d-flex flex-wrap gap-2 mb-4">
+                                    <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" onclick="toggleSection('elec')">🔌 Électricité</button>
+                                    <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" onclick="toggleSection('plomb')">🚰 Plomberie</button>
+                                    <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" onclick="toggleSection('struc')">🏗️ Structure</button>
+                                </div>
+
+                                {# Section Électricité #}
+                                <div id="section-elec" class="d-none mb-3 p-3 border rounded bg-white shadow-sm">
+                                    <h6 class="small fw-bold text-uppercase text-warning"><i class="bi bi-lightning-charge"></i> Électricité</h6>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" name="obs[elec][conforme]" id="elec_conf">
+                                        <label class="form-check-label small" for="elec_conf">Installation non conforme ?</label>
+                                    </div>
+                                    <textarea name="obs[elec][details]" class="form-control form-control-sm" placeholder="Remarques électricité..."></textarea>
+                                </div>
+
+                                {# Section Plomberie #}
+                                <div id="section-plomb" class="d-none mb-3 p-3 border rounded bg-white shadow-sm">
+                                    <h6 class="small fw-bold text-uppercase text-info"><i class="bi bi-water"></i> Plomberie</h6>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" name="obs[plomb][fuite]" id="plomb_fuite">
+                                        <label class="form-check-label small" for="plomb_fuite">Fuites détectées ?</label>
+                                    </div>
+                                    <textarea name="obs[plomb][details]" class="form-control form-control-sm" placeholder="Remarques plomberie..."></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="small fw-bold">Conclusion générale :</label>
+                                    <textarea name="observations_generales" class="form-control" rows="4">{{ chantier.observations }}</textarea>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1 fw-bold">ENREGISTRER LE RAPPORT</button>
+                                    <button type="button" class="btn btn-light btn-sm" data-bs-toggle="collapse" data-bs-target="#collapseObservations">Annuler</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                {# --- Section Documents & Photos --- #}
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                         <h6 class="mb-0 fw-bold">Documents & Photos</h6>
@@ -77,14 +136,12 @@
                                             </div>
 
                                             <div class="d-flex gap-2">
-                                                {# Bouton Voir #}
                                                 <a href="{{ asset('uploads/documents/' ~ document.cheminStockage) }}"
                                                    target="_blank"
                                                    class="btn btn-sm btn-outline-primary rounded-pill">
                                                     <i class="bi bi-eye"></i>
                                                 </a>
 
-                                                {# Bouton Supprimer #}
                                                 <form method="post" action="{{ path('app_inspector_document_delete', {'id': document.idDocuments}) }}"
                                                       onsubmit="return confirm('Voulez-vous vraiment supprimer ce document ?');">
                                                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ document.idDocuments) }}">
@@ -120,7 +177,7 @@
         </div>
     </div>
 
-    {# --- Modal d'Upload --- #}
+    {# --- Modal d'Upload (avec option capture photo) --- #}
     <div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
@@ -134,8 +191,6 @@
                     {% if not form.vars.valid %}
                         <div class="alert alert-danger small">
                             {{ form_errors(form) }}
-                            {{ form_errors(form.nomFichier) }}
-                            {{ form_errors(form.fichier) }}
                         </div>
                     {% endif %}
 
@@ -145,17 +200,18 @@
                     </div>
 
                     <div class="mb-3">
-                        {{ form_label(form.fichier, 'Sélectionner le fichier (PDF, JPG, PNG)', {'label_attr': {'class': 'small fw-bold'}}) }}
-                        {{ form_widget(form.fichier, {'attr': {'class': 'form-control'}}) }}
-                        <div class="form-text small">Taille max recommandée : 20 Mo.</div>
+                        {{ form_label(form.fichier, 'Fichier ou Photo', {'label_attr': {'class': 'small fw-bold'}}) }}
+                        {{ form_widget(form.fichier, {'attr': {
+                            'class': 'form-control',
+                            'accept': 'image/*,application/pdf',
+                            'capture': 'environment'
+                        }}) }}
                     </div>
                 </div>
 
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4">
-                        <i class="bi bi-upload me-1"></i> Envoyer
-                    </button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4">Envoyer</button>
                 </div>
                 {{ form_end(form) }}
             </div>
@@ -166,6 +222,12 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
+        // Fonction pour afficher/masquer les catégories du rapport
+        function toggleSection(id) {
+            const section = document.getElementById('section-' + id);
+            section.classList.toggle('d-none');
+        }
+
         {
             const adresse = "{{ chantier.bien.adresseB }}, {{ chantier.bien.villeB }}";
 
@@ -181,7 +243,7 @@
                             attribution: '© OpenStreetMap'
                         }).addTo(map);
                         L.marker([data[0].lat, data[0].lon]).addTo(map)
-                            .bindPopup("<b>{{ chantier.bien.adresseB }}</b><br>{{ chantier.bien.villeB }}")
+                            .bindPopup("<b>{{ chantier.bien.adresseB }}</b>")
                             .openPopup();
                     }
                 });

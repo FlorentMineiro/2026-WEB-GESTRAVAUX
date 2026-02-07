@@ -125,4 +125,50 @@ class InspectorController extends AbstractController
         $this->addFlash('danger', 'Jeton de sécurité invalide.');
         return $this->redirectToRoute('app_inspector');
     }
+    // Dans src/Controller/InspectorController.php
+
+    #[Route('/inspector/chantier/{id}/observations', name: 'app_inspector_save_observations', methods: ['POST'])]
+    public function saveObservations(
+        int $id,
+        Request $request,
+        ChantierRepository $chantierRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $chantier = $chantierRepo->find($id);
+
+        if (!$chantier) {
+            throw $this->createNotFoundException('Chantier introuvable.');
+        }
+
+        // Récupération des données du formulaire adaptatif
+        $structuredObs = $request->request->all('obs');
+        $conclusion = $request->request->get('observations_generales');
+
+        // Construction du rapport textuel
+        $finalText = "CONCLUSION GÉNÉRALE :\n" . $conclusion . "\n\n";
+
+        if (!empty($structuredObs)) {
+            $finalText .= "DÉTAILS PAR CATÉGORIE :\n";
+            foreach ($structuredObs as $categorie => $data) {
+                $finalText .= "- [" . strtoupper($categorie) . "] : ";
+                // On vérifie si une alerte a été cochée
+                $hasAlert = isset($data['conforme']) || isset($data['fuite']);
+                $finalText .= $hasAlert ? "ALERTE DÉTECTÉE. " : "RAS. ";
+
+                if (!empty($data['details'])) {
+                    $finalText .= $data['details'];
+                }
+                $finalText .= "\n";
+            }
+        }
+
+        // Sauvegarde en base de données
+        $chantier->setObservations($finalText);
+        $em->flush();
+
+        $this->addFlash('success', 'Le rapport d\'inspection a été enregistré avec succès.');
+
+        // Redirection vers la page de détails (vérifie que le nom de la route est bien 'app_inspector_details')
+        return $this->redirectToRoute('app_inspector_details', ['id' => $id]);
+    }
 }

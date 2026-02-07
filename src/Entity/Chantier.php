@@ -21,6 +21,9 @@ class Chantier
     #[ORM\Column]
     private ?bool $estTermine = null;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $observations = null;
+
     #[ORM\ManyToOne(targetEntity: Proprietaire::class, inversedBy: 'chantiers')]
     #[ORM\JoinColumn(name: "id_proprietaire", referencedColumnName: "id_proprietaire", nullable: false)]
     private ?Proprietaire $proprietaire = null;
@@ -89,4 +92,14 @@ class Chantier
     public function setProprietaire(?Proprietaire $proprietaire): static { $this->proprietaire = $proprietaire; return $this; }
     public function getBien(): ?Bien { return $this->bien; }
     public function setBien(?Bien $bien): static { $this->bien = $bien; return $this; }
+    public function getObservations(): ?string
+    {
+        return $this->observations;
+    }
+
+    public function setObservations(?string $observations): static
+    {
+        $this->observations = $observations;
+        return $this;
+    }
 }
