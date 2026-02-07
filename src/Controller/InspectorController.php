@@ -98,4 +98,31 @@ class InspectorController extends AbstractController
             'form' => $form->createView(),
         ], new Response(null, $status));
     }
+    #[Route('/inspector/document/{id}/delete', name: 'app_inspector_document_delete', methods: ['POST'])]
+    public function deleteDocument(int $id, Documents $document, EntityManagerInterface $em, Request $request): Response
+    {
+        // Sécurité : On vérifie le jeton CSRF pour éviter les suppressions accidentelles ou malveillantes
+        if ($this->isCsrfTokenValid('delete'.$document->getIdDocuments(), $request->request->get('_token'))) {
+
+            // 1. Récupérer le chemin du fichier
+            $filePath = $this->getParameter('kernel.project_dir') . '/public/uploads/documents/' . $document->getCheminStockage();
+
+            // 2. Supprimer le fichier physique du serveur s'il existe
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+
+            // 3. Supprimer l'entrée de la base de données
+            $chantierId = $document->getChantier()->getIdChantier();
+            $em->remove($document);
+            $em->flush();
+
+            $this->addFlash('success', 'Document supprimé avec succès !');
+
+            return $this->redirectToRoute('app_inspector_details', ['id' => $chantierId]);
+        }
+
+        $this->addFlash('danger', 'Jeton de sécurité invalide.');
+        return $this->redirectToRoute('app_inspector');
+    }
 }

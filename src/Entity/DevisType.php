@@ -25,7 +25,12 @@ class DevisType
     private ?Inspecteur $inspecteur = null;
 
     #[ORM\ManyToOne(targetEntity: Documents::class)]
-    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: false)]
+    #[ORM\JoinColumn(
+        name: "id_documents",
+        referencedColumnName: "id_documents",
+        nullable: true,
+        onDelete: "CASCADE"
+    )]
     private ?Documents $documents = null;
 
     #[ORM\ManyToOne(targetEntity: Chantier::class)]
