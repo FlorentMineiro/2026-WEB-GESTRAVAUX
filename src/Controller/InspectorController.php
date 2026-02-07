@@ -73,8 +73,7 @@ class InspectorController extends AbstractController
 
                     $em->persist($document);
 
-                    // Mise à jour du chantier avec le nouveau document
-                    $chantier->setDocuments($document);
+                    $document->setChantier($chantier);
 
                     $em->flush();
 

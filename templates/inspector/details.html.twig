@@ -149,20 +149,27 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
-        // Géocodage de l'adresse du bien
-        const adresse = "{{ chantier.bien.adresseB }}, {{ chantier.bien.villeB }}";
-        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.length > 0) {
-                    const map = L.map('map').setView([data[0].lat, data[0].lon], 15);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: '© OpenStreetMap'
-                    }).addTo(map);
-                    L.marker([data[0].lat, data[0].lon]).addTo(map)
-                        .bindPopup("<b>{{ chantier.bien.adresseB }}</b><br>{{ chantier.bien.villeB }}")
-                        .openPopup();
-                }
-            });
+        // On enveloppe tout dans des accolades pour isoler les variables
+        {
+            const adresse = "{{ chantier.bien.adresseB }}, {{ chantier.bien.villeB }}";
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        // On vérifie si la carte n'est pas déjà initialisée (sécurité Turbo)
+                        const container = L.DomUtil.get('map');
+                        if (container != null) { container._leaflet_id = null; }
+
+                        const map = L.map('map').setView([data[0].lat, data[0].lon], 15);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '© OpenStreetMap'
+                        }).addTo(map);
+                        L.marker([data[0].lat, data[0].lon]).addTo(map)
+                            .bindPopup("<b>{{ chantier.bien.adresseB }}</b><br>{{ chantier.bien.villeB }}")
+                            .openPopup();
+                    }
+                });
+        }
     </script>
 {% endblock %}

@@ -102,7 +102,7 @@ class DevisType
 
 
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 2)]
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $total_estime = null;
 
 
