@@ -23,7 +23,7 @@
 
         <div class="row g-4">
             <div class="col-12 col-lg-7">
-
+                {# --- Section Informations Générales --- #}
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white py-3">
                         <h1 class="h4 mb-0 fw-bold text-primary">
@@ -52,6 +52,7 @@
                     </div>
                 </div>
 
+                {# --- Section Documents & Photos (MISE À JOUR) --- #}
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                         <h6 class="mb-0 fw-bold">Documents & Photos</h6>
@@ -60,23 +61,30 @@
                         </button>
                     </div>
                     <div class="card-body">
-                        {# On vérifie si un document est lié et s'il est valide #}
-                        {% if chantier.documents and chantier.documents.nomFichier != "En attente" %}
-                            <div class="d-flex align-items-center p-3 border rounded shadow-sm bg-light">
-                                {# Utilisation de Fileinfo via typeFichier pour choisir l'icône #}
-                                <i class="bi {{ chantier.documents.typeFichier|lower == 'pdf' ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-image-fill text-primary' }} fs-1 me-3"></i>
+                        {# On boucle sur la collection de documents #}
+                        {% if chantier.documents is not empty %}
+                            <div class="row g-3">
+                                {% for document in chantier.documents %}
+                                    <div class="col-12">
+                                        <div class="d-flex align-items-center p-3 border rounded shadow-sm bg-light">
+                                            <i class="bi {{ document.typeFichier|lower == 'pdf' ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-image-fill text-primary' }} fs-1 me-3"></i>
 
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-0 fw-bold">{{ chantier.documents.nomFichier }}</h6>
-                                    <small class="text-muted">Format : {{ chantier.documents.typeFichier|upper }}</small>
-                                </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-0 fw-bold">{{ document.nomFichier }}</h6>
+                                                <small class="text-muted">
+                                                    Format : {{ document.typeFichier|upper }} |
+                                                    Ajouté le : {{ document.dateUpload|date('d/m/Y') }}
+                                                </small>
+                                            </div>
 
-                                {# Lien vers le fichier dans public/uploads/documents/ #}
-                                <a href="{{ asset('uploads/documents/' ~ chantier.documents.cheminStockage) }}"
-                                   target="_blank"
-                                   class="btn btn-sm btn-outline-primary rounded-pill">
-                                    Voir le document
-                                </a>
+                                            <a href="{{ asset('uploads/documents/' ~ document.cheminStockage) }}"
+                                               target="_blank"
+                                               class="btn btn-sm btn-outline-primary rounded-pill">
+                                                Voir
+                                            </a>
+                                        </div>
+                                    </div>
+                                {% endfor %}
                             </div>
                         {% else %}
                             <div class="text-center py-4 text-muted">
@@ -101,6 +109,7 @@
         </div>
     </div>
 
+    {# --- Modal d'Upload --- #}
     <div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
@@ -109,11 +118,8 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
 
-                {# Symfony gère automatiquement l'enctype multipart/form-data ici #}
                 {{ form_start(form, {'attr': {'id': 'form-upload'}}) }}
                 <div class="modal-body">
-
-                    {# AFFICHAGE DES ERREURS (Indispensable pour débugger l'upload) #}
                     {% if not form.vars.valid %}
                         <div class="alert alert-danger small">
                             {{ form_errors(form) }}
@@ -149,7 +155,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
-        // On enveloppe tout dans des accolades pour isoler les variables
+        // Isolation du script dans un bloc {} pour éviter les erreurs de redéclaration Turbo
         {
             const adresse = "{{ chantier.bien.adresseB }}, {{ chantier.bien.villeB }}";
 
@@ -157,7 +163,6 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data.length > 0) {
-                        // On vérifie si la carte n'est pas déjà initialisée (sécurité Turbo)
                         const container = L.DomUtil.get('map');
                         if (container != null) { container._leaflet_id = null; }
 
