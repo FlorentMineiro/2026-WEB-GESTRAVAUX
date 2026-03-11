@@ -1,14 +1,13 @@
-{# 
-   Page d'inscription pour les nouveaux inspecteurs
-   Affiche un formulaire d'inscription avec email et mot de passe.
-   Après inscription, l'utilisateur est automatiquement connecté.
+{#
+Page d'inscription pour les nouveaux inspecteurs
+Affiche un formulaire d'inscription avec email, nom, prénom, téléphone et mot de passe.
+Après inscription, l'utilisateur est automatiquement connecté.
 #}
 {% extends 'base.html.twig' %}
 
 {% block title %}Inscription Inspecteur - IMMOSYNC Pro{% endblock %}
 
 {% block body %}
-    {# Styles personnalisés pour la page d'inscription #}
     <style>
         .bg-pro-gradient {
             background: linear-gradient(135deg, #1a1d23 0%, #2c3e50 100%);
@@ -21,14 +20,32 @@
             width: 100%;
             background: white;
         }
+        .form-control-custom {
+            border: 0;
+            background-color: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: box-shadow 0.2s;
+        }
+        .form-control-custom:focus {
+            background-color: #f0f4ff;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+            outline: none;
+        }
+        .form-row-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
     </style>
 
-    {# Container principal avec fond en dégradé #}
     <div class="container-fluid bg-pro-gradient d-flex align-items-center justify-content-center p-3">
         <div class="card register-card border-0">
             <div class="card-body p-5">
-                {# En-tête du formulaire avec logo et titre #}
-                <div class="text-center mb-5">
+
+                {# En-tête #}
+                <div class="text-center mb-4">
                     <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
                         <i class="bi bi-person-plus" style="font-size: 2rem;"></i>
                     </div>
@@ -36,40 +53,61 @@
                     <p class="text-muted small">Création de profil Inspecteur</p>
                 </div>
 
-                {# Formulaire d'inscription généré par Symfony #}
                 {{ form_start(registrationForm) }}
-                
-                {# Champ Email professionnel #}
-                <div class="mb-4">
+
+                {# Email #}
+                <div class="mb-3">
                     {{ form_label(registrationForm.email, 'ADRESSE EMAIL PROFESSIONNELLE', {'label_attr': {'class': 'form-label text-muted small fw-bold'}}) }}
-                    {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control form-control-lg border-0 bg-light', 'placeholder': 'nom@immosync.fr'}}) }}
+                    {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control form-control-custom', 'placeholder': 'nom@immosync.fr'}}) }}
                     <div class="text-danger small">{{ form_errors(registrationForm.email) }}</div>
                 </div>
 
-                {# Champ Mot de passe #}
-                <div class="mb-4">
+                {# Nom et Prénom côte à côte #}
+                <div class="form-row-split mb-3">
+                    <div>
+                        {{ form_label(registrationForm.nomI, 'NOM', {'label_attr': {'class': 'form-label text-muted small fw-bold'}}) }}
+                        {{ form_widget(registrationForm.nomI, {'attr': {'class': 'form-control form-control-custom', 'placeholder': 'Dupont'}}) }}
+                        <div class="text-danger small">{{ form_errors(registrationForm.nomI) }}</div>
+                    </div>
+                    <div>
+                        {{ form_label(registrationForm.prenomI, 'PRÉNOM', {'label_attr': {'class': 'form-label text-muted small fw-bold'}}) }}
+                        {{ form_widget(registrationForm.prenomI, {'attr': {'class': 'form-control form-control-custom', 'placeholder': 'Jean'}}) }}
+                        <div class="text-danger small">{{ form_errors(registrationForm.prenomI) }}</div>
+                    </div>
+                </div>
+
+                {# Téléphone #}
+                <div class="mb-3">
+                    {{ form_label(registrationForm.telI, 'TÉLÉPHONE', {'label_attr': {'class': 'form-label text-muted small fw-bold'}}) }}
+                    {{ form_widget(registrationForm.telI, {'attr': {'class': 'form-control form-control-custom', 'placeholder': '06 00 00 00 00'}}) }}
+                    <div class="text-danger small">{{ form_errors(registrationForm.telI) }}</div>
+                </div>
+
+                {# Mot de passe #}
+                <div class="mb-3">
                     {{ form_label(registrationForm.plainPassword, 'MOT DE PASSE', {'label_attr': {'class': 'form-label text-muted small fw-bold'}}) }}
-                    {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control form-control-lg border-0 bg-light', 'placeholder': 'Minimum 6 caractères'}}) }}
+                    {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control form-control-custom', 'placeholder': 'Minimum 6 caractères'}}) }}
                     <div class="text-danger small">{{ form_errors(registrationForm.plainPassword) }}</div>
                 </div>
 
-                {# Case à cocher : Acceptation des conditions #}
-                <div class="form-check mb-5">
+                {# CGU #}
+                <div class="form-check mb-4">
                     {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
                     {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions de la plateforme', {'label_attr': {'class': 'form-check-label text-muted small'}}) }}
                 </div>
 
-                {# Bouton de soumission du formulaire #}
+                {# Bouton submit #}
                 <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm py-3 mb-4">
                     CONFIRMER L'INSCRIPTION <i class="bi bi-check-lg ms-2"></i>
                 </button>
 
-                {# Lien vers la page de connexion pour les utilisateurs déjà inscrits #}
+                {# Lien connexion #}
                 <div class="text-center">
                     <a href="{{ path('app_login') }}" class="text-muted small text-decoration-none">
                         Déjà inscrit ? <span class="text-primary fw-bold">Se connecter</span>
                     </a>
                 </div>
+
                 {{ form_end(registrationForm) }}
             </div>
         </div>
