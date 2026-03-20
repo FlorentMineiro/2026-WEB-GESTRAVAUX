@@ -23,6 +23,11 @@ class Entrepreneur
     #[ORM\OneToMany(mappedBy: 'entrepreneur', targetEntity: DevisEntrepreneur::class)]
     private Collection $devisEntrepreneurs;
 
+    // Dans l'entité Entrepreneur
+    #[ORM\OneToOne(inversedBy: 'entrepreneur', cascade: ['persist'])]
+    #[ORM\JoinColumn(name: "id_utilisateur", referencedColumnName: "id", nullable: true)]
+    private ?Utilisateur $utilisateur = null;
+
     public function __construct()
     {
         $this->devisEntrepreneurs = new ArrayCollection();
@@ -51,8 +56,8 @@ class Entrepreneur
     #[ORM\Column(type: Types::TEXT)]
     private ?string $prenomE = null;
 
-    #[ORM\Column(length: 150)]
-    private ?string $emailE = null;
+//    #[ORM\Column(length: 150)]
+//    private ?string $emailE = null;
 
     #[ORM\Column(length: 255)]
     private ?string $adresseE = null;
@@ -89,17 +94,17 @@ class Entrepreneur
         return $this;
     }
 
-    public function getEmailE(): ?string
-    {
-        return $this->emailE;
-    }
-
-    public function setEmailE(string $emailE): static
-    {
-        $this->emailE = $emailE;
-
-        return $this;
-    }
+//    public function getEmailE(): ?string
+//    {
+//        return $this->emailE;
+//    }
+//
+//    public function setEmailE(string $emailE): static
+//    {
+//        $this->emailE = $emailE;
+//
+//        return $this;
+//    }
 
     public function getAdresseE(): ?string
     {
@@ -170,6 +175,18 @@ class Entrepreneur
     public function setCategorie(?CategorieE $categorie): static
     {
         $this->categorie = $categorie;
+
+        return $this;
+    }
+
+    public function getUtilisateur(): ?Utilisateur
+    {
+        return $this->utilisateur;
+    }
+
+    public function setUtilisateur(?Utilisateur $utilisateur): static
+    {
+        $this->utilisateur = $utilisateur;
 
         return $this;
     }

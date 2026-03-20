@@ -40,10 +40,9 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        - { path: ^/login, roles: PUBLIC_ACCESS } # Tout le monde peut voir la page de login
-        - { path: ^/inspector, roles: ROLE_INSPECTOR } # Seuls tes 3 inspecteurs passent ici
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/inspector, roles: ROLE_INSPECTOR }
+        - { path: ^/entrepreneur, roles: ROLE_ENTREPRENEUR } # Protection de l'espace dédié
 
 when@test:
     security:

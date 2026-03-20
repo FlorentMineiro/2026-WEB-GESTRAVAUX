@@ -31,6 +31,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'boolean')]
     private bool $isVerified = false;
 
+    // Dans l'entité Utilisateur
+    #[ORM\OneToOne(mappedBy: 'utilisateur', cascade: ['persist', 'remove'])]
+    private ?Entrepreneur $entrepreneur = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -90,5 +94,27 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function eraseCredentials(): void
     {
         // Nettoyage des données sensibles
+    }
+
+    public function getEntrepreneur(): ?Entrepreneur
+    {
+        return $this->entrepreneur;
+    }
+
+    public function setEntrepreneur(?Entrepreneur $entrepreneur): static
+    {
+        // unset the owning side of the relation if necessary
+        if ($entrepreneur === null && $this->entrepreneur !== null) {
+            $this->entrepreneur->setUtilisateur(null);
+        }
+
+        // set the owning side of the relation if necessary
+        if ($entrepreneur !== null && $entrepreneur->getUtilisateur() !== $this) {
+            $entrepreneur->setUtilisateur($this);
+        }
+
+        $this->entrepreneur = $entrepreneur;
+
+        return $this;
     }
 }

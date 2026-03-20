@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\ChantierRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ChantierRepository::class)]
@@ -100,6 +101,36 @@ class Chantier
     public function setObservations(?string $observations): static
     {
         $this->observations = $observations;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, DevisEntrepreneur>
+     */
+    public function getDevisEntrepreneurs(): Collection
+    {
+        return $this->devisEntrepreneurs;
+    }
+
+    public function addDevisEntrepreneur(DevisEntrepreneur $devisEntrepreneur): static
+    {
+        if (!$this->devisEntrepreneurs->contains($devisEntrepreneur)) {
+            $this->devisEntrepreneurs->add($devisEntrepreneur);
+            $devisEntrepreneur->setChantier($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDevisEntrepreneur(DevisEntrepreneur $devisEntrepreneur): static
+    {
+        if ($this->devisEntrepreneurs->removeElement($devisEntrepreneur)) {
+            // set the owning side to null (unless already changed)
+            if ($devisEntrepreneur->getChantier() === $this) {
+                $devisEntrepreneur->setChantier(null);
+            }
+        }
+
         return $this;
     }
 }

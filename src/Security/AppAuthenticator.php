@@ -47,10 +47,10 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
-            return new RedirectResponse($targetPath);
+        $user = $token->getUser();
+        if (in_array('ROLE_ENTREPRENEUR', $user->getRoles())) {
+            return new RedirectResponse($this->urlGenerator->generate('app_entrepreneur_dashboard'));
         }
-
         return new RedirectResponse($this->urlGenerator->generate('app_inspector'));
     }
 
