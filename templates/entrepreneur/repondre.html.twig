@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Soumettre une proposition{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_entrepreneur_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Répondre au chantier #{{ chantier.idChantier }}</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <div class="col-md-5">
+                <div class="card bg-light">
+                    <div class="card-header">Détails du chantier</div>
+                    <div class="card-body">
+                        <h6>Description du bien :</h6>
+                        <p>{{ chantier.bien.adresse }}<br>{{ chantier.bien.codePostal }} {{ chantier.bien.ville }}</p>
+
+                        <h6>Observations de l'inspecteur :</h6>
+                        <p class="fst-italic">"{{ chantier.observations|default('Aucune observation particulière.') }}"</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">Votre Proposition Financière</div>
+                    <div class="card-body">
+                        {{ form_start(form) }}
+                        <div class="mb-3">
+                            {{ form_row(form.montant_total) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_row(form.date_debut_travaux) }}
+                        </div>
+                        <div class="mb-4 p-3 border rounded bg-light">
+                            {{ form_row(form.fichierDevis) }}
+                            <small class="text-danger">Le fichier doit être au format PDF.</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            Envoyer mon devis maintenant
+                        </button>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

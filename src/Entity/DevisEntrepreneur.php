@@ -5,19 +5,39 @@ namespace App\Entity;
 use App\Repository\DevisEntrepreneurRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Symfony\Component\HttpFoundation\File\File;
 
 #[ORM\Entity(repositoryClass: DevisEntrepreneurRepository::class)]
+#[Vich\Uploadable] // CRUCIAL : Active la gestion des fichiers sur cette entité
 class DevisEntrepreneur
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // Utilise AUTO_INCREMENT natif de MySQL - essentiel pour la compatibilité avec phpMyAdmin (préserve les IDs lors des imports/exports)
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     #[ORM\Column(name: "id_devisentrepreneur")]
     private ?int $id_devisentrepreneur = null;
 
-    public function getIdDevisEntrepreneur(): ?int
-    {
-        return $this->id_devisentrepreneur;
-    }
+    // --- LOGIQUE VICH UPLOADER ---
+
+    /**
+     * Propriété virtuelle pour le fichier PDF (non stockée en BDD)
+     */
+    #[Vich\UploadableField(mapping: 'entrepreneur_devis', fileNameProperty: 'nomFichierDevis')]
+    private ?File $fichierDevis = null;
+
+    /**
+     * Nom du fichier physique stocké dans le dossier public/uploads/devis
+     */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $nomFichierDevis = null;
+
+    /**
+     * Champ technique pour forcer la mise à jour de l'entité lors de l'upload
+     */
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    // --- RELATIONS EXISTANTES ---
 
     #[ORM\ManyToOne(targetEntity: Entrepreneur::class, inversedBy: 'devisEntrepreneurs')]
     #[ORM\JoinColumn(name: "id_entrepreneur", referencedColumnName: "id_entrepreneur", nullable: false)]
@@ -28,61 +48,14 @@ class DevisEntrepreneur
     private ?Inspecteur $inspecteur = null;
 
     #[ORM\ManyToOne(targetEntity: Documents::class)]
-    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: false)]
+    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: true)] // Mis en nullable car généré après
     private ?Documents $documents = null;
 
     #[ORM\ManyToOne(targetEntity: Chantier::class, inversedBy: 'devisEntrepreneurs')]
     #[ORM\JoinColumn(name: "id_chantier", referencedColumnName: "id_chantier", nullable: false)]
     private ?Chantier $chantier = null;
 
-    // Entrepreneur
-    public function getEntrepreneur(): ?Entrepreneur
-    {
-        return $this->entrepreneur;
-    }
-
-    public function setEntrepreneur(?Entrepreneur $entrepreneur): static
-    {
-        $this->entrepreneur = $entrepreneur;
-        return $this;
-    }
-
-    // Inspecteur
-    public function getInspecteur(): ?Inspecteur
-    {
-        return $this->inspecteur;
-    }
-
-    public function setInspecteur(?Inspecteur $inspecteur): static
-    {
-        $this->inspecteur = $inspecteur;
-        return $this;
-    }
-
-    // Documents
-    public function getDocuments(): ?Documents
-    {
-        return $this->documents;
-    }
-
-    public function setDocuments(?Documents $documents): static
-    {
-        $this->documents = $documents;
-        return $this;
-    }
-
-    // Chantier
-    public function getChantier(): ?Chantier
-    {
-        return $this->chantier;
-    }
-
-    public function setChantier(?Chantier $chantier): static
-    {
-        $this->chantier = $chantier;
-        return $this;
-    }
-
+    // --- CHAMPS MÉTIER ---
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $montant_total = null;
@@ -96,52 +69,58 @@ class DevisEntrepreneur
     #[ORM\Column]
     private ?bool $estValide = null;
 
+    // --- GETTERS & SETTERS SPECIFIQUES VICH ---
 
-    public function getMontantTotal(): ?string
+    public function setFichierDevis(?File $fichierDevis = null): void
     {
-        return $this->montant_total;
+        $this->fichierDevis = $fichierDevis;
+
+        if (null !== $fichierDevis) {
+            // Indispensable : Vich ne déclenche l'upload que si une propriété de l'entité change
+            $this->updatedAt = new \DateTimeImmutable();
+        }
     }
 
-    public function setMontantTotal(string $montant_total): static
+    public function getFichierDevis(): ?File
     {
-        $this->montant_total = $montant_total;
-
-        return $this;
+        return $this->fichierDevis;
     }
 
-    public function getDateDebutTravaux(): ?\DateTime
+    public function setNomFichierDevis(?string $nomFichierDevis): void
     {
-        return $this->date_debut_travaux;
+        $this->nomFichierDevis = $nomFichierDevis;
     }
 
-    public function setDateDebutTravaux(\DateTime $date_debut_travaux): static
+    public function getNomFichierDevis(): ?string
     {
-        $this->date_debut_travaux = $date_debut_travaux;
-
-        return $this;
+        return $this->nomFichierDevis;
     }
 
-    public function getDateProposition(): ?\DateTime
-    {
-        return $this->date_proposition;
-    }
+    // --- AUTRES GETTERS & SETTERS ---
 
-    public function setDateProposition(\DateTime $date_proposition): static
-    {
-        $this->date_proposition = $date_proposition;
+    public function getIdDevisEntrepreneur(): ?int { return $this->id_devisentrepreneur; }
 
-        return $this;
-    }
+    public function getEntrepreneur(): ?Entrepreneur { return $this->entrepreneur; }
+    public function setEntrepreneur(?Entrepreneur $entrepreneur): static { $this->entrepreneur = $entrepreneur; return $this; }
 
-    public function isEstValide(): ?bool
-    {
-        return $this->estValide;
-    }
+    public function getInspecteur(): ?Inspecteur { return $this->inspecteur; }
+    public function setInspecteur(?Inspecteur $inspecteur): static { $this->inspecteur = $inspecteur; return $this; }
 
-    public function setEstValide(bool $estValide): static
-    {
-        $this->estValide = $estValide;
+    public function getDocuments(): ?Documents { return $this->documents; }
+    public function setDocuments(?Documents $documents): static { $this->documents = $documents; return $this; }
 
-        return $this;
-    }
+    public function getChantier(): ?Chantier { return $this->chantier; }
+    public function setChantier(?Chantier $chantier): static { $this->chantier = $chantier; return $this; }
+
+    public function getMontantTotal(): ?string { return $this->montant_total; }
+    public function setMontantTotal(string $montant_total): static { $this->montant_total = $montant_total; return $this; }
+
+    public function getDateDebutTravaux(): ?\DateTime { return $this->date_debut_travaux; }
+    public function setDateDebutTravaux(\DateTime $date_debut_travaux): static { $this->date_debut_travaux = $date_debut_travaux; return $this; }
+
+    public function getDateProposition(): ?\DateTime { return $this->date_proposition; }
+    public function setDateProposition(\DateTime $date_proposition): static { $this->date_proposition = $date_proposition; return $this; }
+
+    public function isEstValide(): ?bool { return $this->estValide; }
+    public function setEstValide(bool $estValide): static { $this->estValide = $estValide; return $this; }
 }
