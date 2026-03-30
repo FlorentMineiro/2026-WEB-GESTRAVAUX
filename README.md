@@ -1,48 +1,4 @@
-﻿# IMMOSYNC Pro - Gestion de Travaux Immobiliers
-
-Application web de gestion immobilière développée avec **Symfony 7** et **Docker**. Elle permet le suivi des travaux, diagnostics et devis entre inspecteurs, entrepreneurs et propriétaires.
-
-## Prérequis
-
-Avant de commencer, assurez-vous d'avoir installé sur votre machine :
-
-- **Docker Desktop** : [https://www.docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop)
-- **Git** : [https://git-scm.com/downloads](https://git-scm.com/downloads)
-
-> Docker Desktop inclut Docker Compose, qui est nécessaire pour lancer l'application.
-
-## Installation et lancement
-
-### 1. Cloner le projet
-
-```
-git clone <url-du-depot>
-```
-
-Puis ouvrez un terminal dans le dossier du projet.
-
-### 2. Lancer l'application avec Docker
-
-```
-docker compose up -d --build
-```
-
-Cette commande va :
-- Construire l'image PHP avec Symfony
-- Démarrer la base de données MariaDB
-- Démarrer phpMyAdmin
-- Lancer le serveur web sur le port 8000
-
-Attendez environ 30 secondes que tous les services démarrent correctement.
-
-### 3. Créer la base de données
-
-Une fois les conteneurs lancés, exécutez ces commandes pour initialiser la base :
-
-```
-docker exec immosync-app php bin/console doctrine:migrations:migrate --no-interaction
-```
-
+﻿
 ## Accéder à l'application
 
 Une fois lancée, l'application est accessible aux adresses suivantes :
@@ -66,9 +22,17 @@ Les comptes inspecteurs suivants sont disponibles pour tester l'application :
 | thomas.dubois@immosync.fr | ThomasImmo2026 |
 | julie.bernard@immosync.fr | BernardSecure45 |
 
+### Entrepreneurs
+
+Un compte entrepreneur est également disponible :
+
+| Email | Mot de passe |
+|-------|--------------|
+| yann@gmail.com | Yann94 |
+
 Pour se connecter avec un de ces comptes :
 1. Rendez-vous sur http://localhost:8000
-2. Cliquez sur **"Accéder"** dans la carte **Inspecteurs**
+2. Cliquez sur **"Accéder"** dans la carte **Inspecteurs** ou **Entrepreneurs** selon votre profil
 3. Entrez l'email et le mot de passe du compte choisi
 4. Cliquez sur **"ACCÉDER AU PORTAIL"**
 
@@ -94,11 +58,11 @@ Si vous n'avez pas encore de compte :
 
 1. Sur la page de connexion, cliquez sur **"Créer un profil pro"**
 2. Remplissez le formulaire d'inscription :
-   - **Email** : votre adresse email professionnelle
-   - **Type de profil** : Inspecteur ou Entrepreneur
-   - **Nom et Prénom**
-   - **Téléphone**
-   - **Mot de passe** : minimum 6 caractères
+    - **Email** : votre adresse email professionnelle
+    - **Type de profil** : Inspecteur ou Entrepreneur
+    - **Nom et Prénom**
+    - **Téléphone**
+    - **Mot de passe** : minimum 6 caractères
 3. Cochez la case d'acceptation des conditions
 4. Cliquez sur **"CONFIRMER L'INSCRIPTION"**
 
@@ -120,23 +84,3 @@ Pour vous déconnecter, l'application gère la déconnexion via le bouton de dé
 ## Arrêter l'application
 
 Pour stopper tous les services :
-
-```
-docker compose down
-```
-
-Pour stopper et supprimer les données de la base :
-
-```
-docker compose down -v
-```
-
-## Structure du projet
-
-- `src/` : code source PHP (contrôleurs, entités, formulaires, repositories)
-- `templates/` : templates Twig (vues HTML)
-- `config/` : configuration Symfony
-- `migrations/` : migrations de base de données
-- `public/` : fichiers accessibles publiquement (point d'entrée, images)
-- `tests/` : tests unitaires et fonctionnels
-- `assets/` : fichiers CSS et JavaScript
