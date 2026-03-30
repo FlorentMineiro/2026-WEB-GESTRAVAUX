@@ -26,12 +26,11 @@ class Documents
     #[ORM\Column(length: 255)]
     private ?string $chemin_stockage = null;
 
-    #[ORM\ManyToOne(targetEntity: Inspecteur::class)]
+    // Ajout de inversedBy pour synchroniser avec l'Inspecteur
+    #[ORM\ManyToOne(targetEntity: Inspecteur::class, inversedBy: 'documents')]
     #[ORM\JoinColumn(name: "id_inspecteur", referencedColumnName: "id_inspecteur", nullable: false)]
     private ?Inspecteur $inspecteur = null;
 
-    // --- LA CORRECTION EST ICI ---
-    // Chaque document est relié à UN seul chantier
     #[ORM\ManyToOne(targetEntity: Chantier::class, inversedBy: 'documents')]
     #[ORM\JoinColumn(name: "id_chantier", referencedColumnName: "id_chantier", nullable: false)]
     private ?Chantier $chantier = null;

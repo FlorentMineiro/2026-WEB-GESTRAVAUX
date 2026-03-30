@@ -17,7 +17,8 @@
                         <div class="card-body">
                             <h5 class="card-title text-primary">Chantier #{{ chantier.idChantier }}</h5>
                             <p class="card-text">
-                                <strong>Bien :</strong> {{ chantier.bien.nom }}<br>
+                                {# Remplacez "adresse" par la propriété réelle de votre entité Bien (ex: "nom", "libelle", "adresse") #}
+                                <strong>Bien :</strong> {{ chantier.bien.adresse }}<br>
                                 <strong>Ville :</strong> {{ chantier.bien.ville }}<br>
                                 <strong>Date création :</strong> {{ chantier.dateCreation|date('d/m/Y') }}
                             </p>

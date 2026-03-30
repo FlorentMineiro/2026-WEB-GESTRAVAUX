@@ -45,13 +45,28 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
         );
     }
 
+    // src/Security/AppAuthenticator.php
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        // 1. Tenter de rediriger vers l'URL initialement demandée (ex: /entrepreneur/dashboard)
+        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
+            return new RedirectResponse($targetPath);
+        }
+
+        // 2. Sinon, redirection par défaut selon le rôle
         $user = $token->getUser();
-        if (in_array('ROLE_ENTREPRENEUR', $user->getRoles())) {
+        $roles = $user->getRoles();
+        dump($roles);
+
+        if (in_array('ROLE_ENTREPRENEUR', $roles)) {
             return new RedirectResponse($this->urlGenerator->generate('app_entrepreneur_dashboard'));
         }
-        return new RedirectResponse($this->urlGenerator->generate('app_inspector'));
+
+        if (in_array('ROLE_INSPECTOR', $roles)) {
+            return new RedirectResponse($this->urlGenerator->generate('app_inspector'));
+        }
+
+        return new RedirectResponse($this->urlGenerator->generate('app_home'));
     }
 
     protected function getLoginUrl(Request $request): string

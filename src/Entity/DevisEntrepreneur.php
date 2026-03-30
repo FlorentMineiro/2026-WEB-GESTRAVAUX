@@ -3,13 +3,15 @@
 namespace App\Entity;
 
 use App\Repository\DevisEntrepreneurRepository;
+use Doctrine\Common\Collections\ArrayCollection; // Ajouté pour gérer les listes
+use Doctrine\Common\Collections\Collection;      // Ajouté pour gérer les listes
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use Symfony\Component\HttpFoundation\File\File;
 
 #[ORM\Entity(repositoryClass: DevisEntrepreneurRepository::class)]
-#[Vich\Uploadable] // CRUCIAL : Active la gestion des fichiers sur cette entité
+#[Vich\Uploadable]
 class DevisEntrepreneur
 {
     #[ORM\Id]
@@ -19,25 +21,16 @@ class DevisEntrepreneur
 
     // --- LOGIQUE VICH UPLOADER ---
 
-    /**
-     * Propriété virtuelle pour le fichier PDF (non stockée en BDD)
-     */
     #[Vich\UploadableField(mapping: 'entrepreneur_devis', fileNameProperty: 'nomFichierDevis')]
     private ?File $fichierDevis = null;
 
-    /**
-     * Nom du fichier physique stocké dans le dossier public/uploads/devis
-     */
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $nomFichierDevis = null;
 
-    /**
-     * Champ technique pour forcer la mise à jour de l'entité lors de l'upload
-     */
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    // --- RELATIONS EXISTANTES ---
+    // --- RELATIONS ---
 
     #[ORM\ManyToOne(targetEntity: Entrepreneur::class, inversedBy: 'devisEntrepreneurs')]
     #[ORM\JoinColumn(name: "id_entrepreneur", referencedColumnName: "id_entrepreneur", nullable: false)]
@@ -48,12 +41,16 @@ class DevisEntrepreneur
     private ?Inspecteur $inspecteur = null;
 
     #[ORM\ManyToOne(targetEntity: Documents::class)]
-    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: true)] // Mis en nullable car généré après
+    #[ORM\JoinColumn(name: "id_documents", referencedColumnName: "id_documents", nullable: true)]
     private ?Documents $documents = null;
 
     #[ORM\ManyToOne(targetEntity: Chantier::class, inversedBy: 'devisEntrepreneurs')]
     #[ORM\JoinColumn(name: "id_chantier", referencedColumnName: "id_chantier", nullable: false)]
     private ?Chantier $chantier = null;
+
+    // --- LA CORRECTION EST ICI : Ajout du miroir manquant ---
+    #[ORM\OneToMany(mappedBy: 'devisEntrepreneur', targetEntity: DevisEntrepreneurPrestation::class)]
+    private Collection $devisEntrepreneurPrestations;
 
     // --- CHAMPS MÉTIER ---
 
@@ -69,36 +66,37 @@ class DevisEntrepreneur
     #[ORM\Column]
     private ?bool $estValide = null;
 
+    public function __construct()
+    {
+        // Initialisation indispensable pour éviter les erreurs "null"
+        $this->devisEntrepreneurPrestations = new ArrayCollection();
+    }
+
     // --- GETTERS & SETTERS SPECIFIQUES VICH ---
 
     public function setFichierDevis(?File $fichierDevis = null): void
     {
         $this->fichierDevis = $fichierDevis;
-
         if (null !== $fichierDevis) {
-            // Indispensable : Vich ne déclenche l'upload que si une propriété de l'entité change
             $this->updatedAt = new \DateTimeImmutable();
         }
     }
 
-    public function getFichierDevis(): ?File
-    {
-        return $this->fichierDevis;
-    }
+    public function getFichierDevis(): ?File { return $this->fichierDevis; }
 
-    public function setNomFichierDevis(?string $nomFichierDevis): void
-    {
-        $this->nomFichierDevis = $nomFichierDevis;
-    }
+    public function setNomFichierDevis(?string $nomFichierDevis): void { $this->nomFichierDevis = $nomFichierDevis; }
 
-    public function getNomFichierDevis(): ?string
-    {
-        return $this->nomFichierDevis;
-    }
+    public function getNomFichierDevis(): ?string { return $this->nomFichierDevis; }
 
     // --- AUTRES GETTERS & SETTERS ---
 
     public function getIdDevisEntrepreneur(): ?int { return $this->id_devisentrepreneur; }
+
+    /** @return Collection<int, DevisEntrepreneurPrestation> */
+    public function getDevisEntrepreneurPrestations(): Collection
+    {
+        return $this->devisEntrepreneurPrestations;
+    }
 
     public function getEntrepreneur(): ?Entrepreneur { return $this->entrepreneur; }
     public function setEntrepreneur(?Entrepreneur $entrepreneur): static { $this->entrepreneur = $entrepreneur; return $this; }

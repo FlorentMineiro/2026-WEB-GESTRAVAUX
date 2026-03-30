@@ -10,51 +10,53 @@ use Doctrine\ORM\Mapping as ORM;
 class DevisEntrepreneurPrestation
 {
     #[ORM\Id]
-    #[ORM\ManyToOne(targetEntity: CategorieE::class)]
-    #[ORM\JoinColumn(name: "id_categorie_entrepreneur", referencedColumnName: "id_categorie_entrepreneur", nullable: false)]
-    private ?CategorieE $categorieEntrepreneur = null;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: "id_devis_entrepreneur_prestation")]
+    private ?int $id = null;
 
-    #[ORM\Id]
-    #[ORM\ManyToOne(targetEntity: Prestation::class, inversedBy: 'devisEntrepreneurPrestations')]
-    #[ORM\JoinColumn(name: "id_prestation", referencedColumnName: "id_prestation", nullable: false)]
-    private ?Prestation $prestation = null;
-
-    #[ORM\Id]
-    #[ORM\ManyToOne(targetEntity: DevisEntrepreneur::class, inversedBy: 'devisEntrepreneurPrestations')]
-    #[ORM\JoinColumn(name: "id_devisentrepreneur", referencedColumnName: "id_devisentrepreneur", nullable: false)]
-    private ?DevisEntrepreneur $devisEntrepreneur = null;
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private ?string $prix_unitaire_reel = null;
 
     #[ORM\Column]
     private ?int $quantite = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private ?string $prix_unitaire = null;
+    // Relation vers le Devis
+    #[ORM\ManyToOne(targetEntity: DevisEntrepreneur::class, inversedBy: 'devisEntrepreneurPrestations')]
+    #[ORM\JoinColumn(name: "id_devis_entrepreneur", referencedColumnName: "id_devisentrepreneur", nullable: false)]
+    private ?DevisEntrepreneur $devisEntrepreneur = null;
 
-    // CategorieEntrepreneur
-    public function getCategorieEntrepreneur(): ?CategorieE
+    // Relation vers la Prestation
+    #[ORM\ManyToOne(targetEntity: Prestation::class, inversedBy: 'devisEntrepreneurPrestations')]
+    #[ORM\JoinColumn(name: "id_prestation", referencedColumnName: "id_prestation", nullable: false)]
+    private ?Prestation $prestation = null;
+
+    public function getId(): ?int
     {
-        return $this->categorieEntrepreneur;
+        return $this->id;
     }
 
-    public function setCategorieEntrepreneur(?CategorieE $categorieEntrepreneur): static
+    public function getPrixUnitaireReel(): ?string
     {
-        $this->categorieEntrepreneur = $categorieEntrepreneur;
+        return $this->prix_unitaire_reel;
+    }
+
+    public function setPrixUnitaireReel(string $prix_unitaire_reel): static
+    {
+        $this->prix_unitaire_reel = $prix_unitaire_reel;
         return $this;
     }
 
-    // Prestation
-    public function getPrestation(): ?Prestation
+    public function getQuantite(): ?int
     {
-        return $this->prestation;
+        return $this->quantite;
     }
 
-    public function setPrestation(?Prestation $prestation): static
+    public function setQuantite(int $quantite): static
     {
-        $this->prestation = $prestation;
+        $this->quantite = $quantite;
         return $this;
     }
 
-    // DevisEntrepreneur
     public function getDevisEntrepreneur(): ?DevisEntrepreneur
     {
         return $this->devisEntrepreneur;
@@ -66,28 +68,14 @@ class DevisEntrepreneurPrestation
         return $this;
     }
 
-
-    public function getQuantite(): ?int
+    public function getPrestation(): ?Prestation
     {
-        return $this->quantite;
+        return $this->prestation;
     }
 
-    public function setQuantite(int $quantite): static
+    public function setPrestation(?Prestation $prestation): static
     {
-        $this->quantite = $quantite;
-
-        return $this;
-    }
-
-    public function getPrixUnitaire(): ?string
-    {
-        return $this->prix_unitaire;
-    }
-
-    public function setPrixUnitaire(string $prix_unitaire): static
-    {
-        $this->prix_unitaire = $prix_unitaire;
-
+        $this->prestation = $prestation;
         return $this;
     }
 }

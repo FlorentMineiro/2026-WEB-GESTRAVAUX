@@ -12,15 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 class Prestation
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // Utilise AUTO_INCREMENT natif de MySQL - essentiel pour la compatibilité avec phpMyAdmin (préserve les IDs lors des imports/exports)
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     #[ORM\Column(name: "id_prestation")]
     private ?int $id_Prestation = null;
 
-    public function getIdPrestation(): ?int
-    {
-        return $this->id_Prestation;
-    }
-    #[ORM\ManyToOne(targetEntity: CategorieE::class)]
+    // --- CORRECTION : Ajout de inversedBy pour le miroir avec CategorieE ---
+    #[ORM\ManyToOne(targetEntity: CategorieE::class, inversedBy: "prestations")]
     #[ORM\JoinColumn(name: "id_categorie_entrepreneur", referencedColumnName: "id_categorie_entrepreneur", nullable: false)]
     private ?CategorieE $categorieEntrepreneur = null;
 
@@ -30,12 +27,24 @@ class Prestation
     #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: DevisEntrepreneurPrestation::class)]
     private Collection $devisEntrepreneurPrestations;
 
+    #[ORM\Column(length: 50)]
+    private ?string $libellePresta = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private ?string $prixReference = null;
+
     public function __construct()
     {
         $this->devisTypePrestations = new ArrayCollection();
         $this->devisEntrepreneurPrestations = new ArrayCollection();
     }
-    // CategorieEntrepreneur
+
+    public function getIdPrestation(): ?int
+    {
+        return $this->id_Prestation;
+    }
+
+    // --- GESTION CATEGORIE ---
     public function getCategorieEntrepreneur(): ?CategorieE
     {
         return $this->categorieEntrepreneur;
@@ -47,7 +56,7 @@ class Prestation
         return $this;
     }
 
-    // DevisTypePrestations
+    // --- GESTION DEVIS TYPE PRESTATIONS ---
     public function getDevisTypePrestations(): Collection
     {
         return $this->devisTypePrestations;
@@ -72,7 +81,7 @@ class Prestation
         return $this;
     }
 
-    // DevisEntrepreneurPrestations
+    // --- GESTION DEVIS ENTREPRENEUR PRESTATIONS ---
     public function getDevisEntrepreneurPrestations(): Collection
     {
         return $this->devisEntrepreneurPrestations;
@@ -97,16 +106,7 @@ class Prestation
         return $this;
     }
 
-
-
-    #[ORM\Column(length: 50)]
-    private ?string $libellePresta = null;
-
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private ?string $prixReference = null;
-
-
-
+    // --- CHAMPS LIBELLE ET PRIX ---
     public function getLibellePresta(): ?string
     {
         return $this->libellePresta;
@@ -115,7 +115,6 @@ class Prestation
     public function setLibellePresta(string $libellePresta): static
     {
         $this->libellePresta = $libellePresta;
-
         return $this;
     }
 
@@ -127,7 +126,6 @@ class Prestation
     public function setPrixReference(string $prixReference): static
     {
         $this->prixReference = $prixReference;
-
         return $this;
     }
 }

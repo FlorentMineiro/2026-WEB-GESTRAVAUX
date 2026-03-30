@@ -125,10 +125,11 @@
                     <h3 class="fw-bold h5">Inspecteurs</h3>
                     <p class="text-muted small my-3">Accès terrain : Saisie de diagnostics et rapports photos.</p>
                 </div>
-                <a href="{{ path('app_inspector') }}" class="btn btn-primary btn-action w-100">Accéder</a>
+                {# Lien vers login avec paramètre role #}
+                <a href="{{ path('app_login', {role: 'inspecteur'}) }}" class="btn btn-primary btn-action w-100">Accéder</a>
             </div>
 
-            {# Entrepreneurs (MODIFIÉ : Lien actif et bouton success) #}
+            {# Entrepreneurs #}
             <div class="card-role shadow-sm border-success border-opacity-25">
                 <div>
                     <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
@@ -137,7 +138,8 @@
                     <h3 class="fw-bold h5">Entrepreneurs</h3>
                     <p class="text-muted small my-3">Réponse aux appels d'offres et soumission de devis.</p>
                 </div>
-                <a href="{{ path('app_entrepreneur_dashboard') }}" class="btn btn-success btn-action w-100">Accès Devis</a>
+                {# Lien vers login avec paramètre role #}
+                <a href="{{ path('app_login', {role: 'entrepreneur'}) }}" class="btn btn-success btn-action w-100">Accès Devis</a>
             </div>
 
             {# Propriétaires #}

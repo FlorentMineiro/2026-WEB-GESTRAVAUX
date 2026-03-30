@@ -9,16 +9,15 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
-#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
-#[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
+#[UniqueEntity(fields: ['email'], message: 'Il y a déjà un compte avec cet email')]
 class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')] // On force IDENTITY ici aussi
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 180)]
+    #[ORM\Column(length: 180, unique: true)]
     private ?string $email = null;
 
     #[ORM\Column]
@@ -27,34 +26,22 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
-    // Ajout de la propriété manquante utilisée dans le RegistrationController
     #[ORM\Column(type: 'boolean')]
-    private bool $isVerified = false;
+    private $isVerified = false;
 
-    // Dans l'entité Utilisateur
-    #[ORM\OneToOne(mappedBy: 'utilisateur', cascade: ['persist', 'remove'])]
+    // Relations bidirectionnelles pour que Symfony retrouve les profils
+    #[ORM\OneToOne(mappedBy: 'utilisateur', targetEntity: Entrepreneur::class, cascade: ['persist', 'remove'])]
     private ?Entrepreneur $entrepreneur = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+    #[ORM\OneToOne(mappedBy: 'utilisateur', targetEntity: Inspecteur::class, cascade: ['persist', 'remove'])]
+    private ?Inspecteur $inspecteur = null;
 
-    public function getEmail(): ?string
-    {
-        return $this->email;
-    }
+    public function getId(): ?int { return $this->id; }
 
-    public function setEmail(string $email): static
-    {
-        $this->email = $email;
-        return $this;
-    }
+    public function getEmail(): ?string { return $this->email; }
+    public function setEmail(string $email): static { $this->email = $email; return $this; }
 
-    public function getUserIdentifier(): string
-    {
-        return (string) $this->email;
-    }
+    public function getUserIdentifier(): string { return (string) $this->email; }
 
     public function getRoles(): array
     {
@@ -63,58 +50,33 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return array_unique($roles);
     }
 
-    public function setRoles(array $roles): static
-    {
-        $this->roles = $roles;
-        return $this;
-    }
+    public function setRoles(array $roles): static { $this->roles = $roles; return $this; }
 
-    public function getPassword(): ?string
-    {
-        return $this->password;
-    }
+    public function getPassword(): ?string { return $this->password; }
+    public function setPassword(string $password): static { $this->password = $password; return $this; }
 
-    public function setPassword(string $password): static
-    {
-        $this->password = $password;
-        return $this;
-    }
+    public function eraseCredentials(): void {}
 
-    public function isVerified(): bool
-    {
-        return $this->isVerified;
-    }
+    public function isVerified(): bool { return $this->isVerified; }
+    public function setIsVerified(bool $isVerified): static { $this->isVerified = $isVerified; return $this; }
 
-    public function setIsVerified(bool $isVerified): static
-    {
-        $this->isVerified = $isVerified;
-        return $this;
-    }
-
-    public function eraseCredentials(): void
-    {
-        // Nettoyage des données sensibles
-    }
-
-    public function getEntrepreneur(): ?Entrepreneur
-    {
-        return $this->entrepreneur;
-    }
-
+    public function getEntrepreneur(): ?Entrepreneur { return $this->entrepreneur; }
     public function setEntrepreneur(?Entrepreneur $entrepreneur): static
     {
-        // unset the owning side of the relation if necessary
-        if ($entrepreneur === null && $this->entrepreneur !== null) {
-            $this->entrepreneur->setUtilisateur(null);
-        }
-
-        // set the owning side of the relation if necessary
         if ($entrepreneur !== null && $entrepreneur->getUtilisateur() !== $this) {
             $entrepreneur->setUtilisateur($this);
         }
-
         $this->entrepreneur = $entrepreneur;
+        return $this;
+    }
 
+    public function getInspecteur(): ?Inspecteur { return $this->inspecteur; }
+    public function setInspecteur(?Inspecteur $inspecteur): static
+    {
+        if ($inspecteur !== null && $inspecteur->getUtilisateur() !== $this) {
+            $inspecteur->setUtilisateur($this);
+        }
+        $this->inspecteur = $inspecteur;
         return $this;
     }
 }
