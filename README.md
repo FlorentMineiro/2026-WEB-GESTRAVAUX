@@ -26,9 +26,10 @@ Les comptes inspecteurs suivants sont disponibles pour tester l'application :
 
 Un compte entrepreneur est également disponible :
 
-| Email | Mot de passe |
-|-------|--------------|
-| yann@gmail.com | Yann94 |
+| Email             | Mot de passe |
+|-------------------|--------------|
+| yann@gmail.com    | Yann94       |
+| chantal@gmail.com | Chantal94    |
 
 Pour se connecter avec un de ces comptes :
 1. Rendez-vous sur http://localhost:8000
