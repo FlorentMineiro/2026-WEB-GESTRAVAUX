@@ -50,16 +50,16 @@ class DevisEntrepreneur
     private Collection $devisEntrepreneurPrestations;
 
     // --- CHAMPS MÉTIER ---
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     private ?string $montant_total = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $date_debut_travaux = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $date_proposition = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?bool $estValide = null;
 
     // Champ pour le refus de proposition
@@ -106,10 +106,10 @@ class DevisEntrepreneur
     public function getDevisEntrepreneurPrestations(): Collection { return $this->devisEntrepreneurPrestations; }
 
     public function getMontantTotal(): ?string { return $this->montant_total; }
-    public function setMontantTotal(string $montant_total): static { $this->montant_total = $montant_total; return $this; }
+    public function setMontantTotal(?string $montant_total): static { $this->montant_total = $montant_total; return $this; }
 
     public function getDateDebutTravaux(): ?\DateTime { return $this->date_debut_travaux; }
-    public function setDateDebutTravaux(\DateTime $date_debut_travaux): static { $this->date_debut_travaux = $date_debut_travaux; return $this; }
+    public function setDateDebutTravaux(?\DateTime $date_debut_travaux): static { $this->date_debut_travaux = $date_debut_travaux; return $this; }
 
     public function getDateProposition(): ?\DateTime { return $this->date_proposition; }
     public function setDateProposition(\DateTime $date_proposition): static { $this->date_proposition = $date_proposition; return $this; }

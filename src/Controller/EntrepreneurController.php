@@ -116,7 +116,9 @@ final class EntrepreneurController extends AbstractController
         $refus = new DevisEntrepreneur();
         $refus->setChantier($chantier);
         $refus->setEntrepreneur($entrepreneur);
+        $refus->setInspecteur($chantier->getInspecteur()); // ← LIGNE AJOUTÉE
         $refus->setEstRefuse(true);
+        $refus->setEstValide(false);
         $refus->setDateProposition(new \DateTime());
         $em->persist($refus);
         $em->flush();
