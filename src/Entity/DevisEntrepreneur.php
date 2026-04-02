@@ -63,7 +63,7 @@ class DevisEntrepreneur
     private ?bool $estValide = null;
 
     // Champ pour le refus de proposition
-    #[ORM\Column(options: ["default" => false])]
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $estRefuse = false;
 
     public function __construct()
