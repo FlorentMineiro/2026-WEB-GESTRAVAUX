@@ -39,6 +39,11 @@ class Chantier
     #[ORM\JoinColumn(name: "id_inspecteur", referencedColumnName: "id_inspecteur", nullable: false)]
     private ?Inspecteur $inspecteur = null;
 
+    // NOUVELLE RELATION : DevisType
+    #[ORM\ManyToOne(targetEntity: DevisType::class)]
+    #[ORM\JoinColumn(name: "id_devis_type", referencedColumnName: "id_devistype", nullable: true)]
+    private ?DevisType $devisType = null;
+
     // --- RELATIONS ENTRANTES (OneToMany) ---
 
     #[ORM\OneToMany(mappedBy: 'chantier', targetEntity: DevisEntrepreneur::class)]
@@ -51,7 +56,7 @@ class Chantier
     {
         $this->devisEntrepreneurs = new ArrayCollection();
         $this->documents = new ArrayCollection();
-        $this->dateCreation = new \DateTime(); // Initialisation auto à la date du jour
+        $this->dateCreation = new \DateTime();
     }
 
     // --- GETTERS & SETTERS CLASSIQUES ---
@@ -67,7 +72,7 @@ class Chantier
     public function getObservations(): ?string { return $this->observations; }
     public function setObservations(?string $observations): static { $this->observations = $observations; return $this; }
 
-    // --- GETTERS & SETTERS DES RELATIONS ---
+    // --- GETTERS & SETTERS DES RELATIONS EXISTANTES ---
 
     public function getProprietaire(): ?Proprietaire { return $this->proprietaire; }
     public function setProprietaire(?Proprietaire $proprietaire): static { $this->proprietaire = $proprietaire; return $this; }
@@ -78,9 +83,11 @@ class Chantier
     public function getInspecteur(): ?Inspecteur { return $this->inspecteur; }
     public function setInspecteur(?Inspecteur $inspecteur): static { $this->inspecteur = $inspecteur; return $this; }
 
-    // --- GESTION DES DOCUMENTS (Collection) ---
+    // --- GETTER / SETTER POUR DEVIS TYPE ---
+    public function getDevisType(): ?DevisType { return $this->devisType; }
+    public function setDevisType(?DevisType $devisType): static { $this->devisType = $devisType; return $this; }
 
-    /** @return Collection<int, Documents> */
+    // --- GESTION DES DOCUMENTS ---
     public function getDocuments(): Collection { return $this->documents; }
 
     public function addDocument(Documents $document): static
@@ -102,9 +109,7 @@ class Chantier
         return $this;
     }
 
-    // --- GESTION DES DEVIS (Collection) ---
-
-    /** @return Collection<int, DevisEntrepreneur> */
+    // --- GESTION DES DEVIS ENTREPRENEUR ---
     public function getDevisEntrepreneurs(): Collection { return $this->devisEntrepreneurs; }
 
     public function addDevisEntrepreneur(DevisEntrepreneur $devisEntrepreneur): static
