@@ -17,7 +17,10 @@
                     <div class="card-header">Détails du chantier</div>
                     <div class="card-body">
                         <h6>Description du bien :</h6>
-                        <p>{{ chantier.bien.adresse }}<br>{{ chantier.bien.codePostal }} {{ chantier.bien.ville }}</p>
+                        <p>
+                            {{ chantier.bien.adresseB }}<br>
+                            {{ chantier.bien.codePostalB }} {{ chantier.bien.villeB }}
+                        </p>
 
                         <h6>Observations de l'inspecteur :</h6>
                         <p class="fst-italic">"{{ chantier.observations|default('Aucune observation particulière.') }}"</p>

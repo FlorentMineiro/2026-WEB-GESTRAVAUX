@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}Devis type - Chantier #{{ chantier.id }}{% endblock %}
+{% block body %}
+    <div class="container mt-4">
+        <h1>Devis type – Chantier #{{ chantier.idChantier }}</h1>
+        <p><strong>Adresse :</strong> {{ chantier.bien.adresse }}</p>
+        <table class="table table-bordered">
+            <thead>
+            <tr><th>Prestation</th><th>Quantité</th><th>Prix unitaire (€)</th></tr>
+            </thead>
+            <tbody>
+            {% for presta in prestations %}
+                <tr>
+                    <td>{{ presta.prestation.libelle }}</td>
+                    <td>{{ presta.quantite }}</td>
+                    <td>{{ presta.prixUnitaire }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <a href="{{ path('app_entrepreneur_repondre', {'id_chantier': chantier.idChantier}) }}" class="btn btn-primary">Soumettre mon devis</a>
+    </div>
+{% endblock %}

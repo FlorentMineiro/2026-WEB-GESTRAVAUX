@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes propositions{% endblock %}
+{% block body %}
+    <div class="container mt-4">
+        <h1>Mes devis soumis</h1>
+        <table class="table table-striped">
+            <thead>
+            <tr><th>Chantier</th><th>Date proposition</th><th>Montant</th><th>Statut</th><th>PDF</th></tr>
+            </thead>
+            <tbody>
+            {% for d in devis %}
+                <tr>
+                    <td>Chantier #{{ d.chantier.idChantier }}<br>{{ d.chantier.bien.adresse }}</td>
+                    <td>{{ d.dateProposition|date('d/m/Y') }}</td>
+                    <td>{{ d.montantTotal }} €</td>
+                    <td>
+                        {% if d.estValide %}
+                            <span class="badge bg-success">Validé</span>
+                        {% else %}
+                            <span class="badge bg-warning">En attente</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if d.nomFichierDevis %}
+                            <a href="{{ asset('uploads/devis/' ~ d.nomFichierDevis) }}" target="_blank">Voir PDF</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">Aucune proposition envoyée.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <a href="{{ path('app_entrepreneur_dashboard') }}" class="btn btn-secondary">Retour</a>
+    </div>
+{% endblock %}

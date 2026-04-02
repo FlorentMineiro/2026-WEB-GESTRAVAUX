@@ -31,10 +31,21 @@
                             </p>
                         </div>
                         <div class="card-footer bg-transparent border-top-0">
-                            <a href="{{ path('app_entrepreneur_repondre', {'id_chantier': chantier.idChantier}) }}"
-                               class="btn btn-outline-primary w-100">
-                                Voir et Répondre
-                            </a>
+                            <div class="d-grid gap-2">
+                                <a href="{{ path('app_entrepreneur_repondre', {'chantier': chantier.idChantier}) }}"
+                                   class="btn btn-outline-primary">
+                                    Voir et Répondre
+                                </a>
+                                <a href="{{ path('app_entrepreneur_devis_type', {'chantier': chantier.idChantier}) }}"
+                                   class="btn btn-outline-info btn-sm">
+                                    Voir le devis type
+                                </a>
+                                <a href="{{ path('app_entrepreneur_refuser', {'chantier': chantier.idChantier}) }}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir refuser ce chantier ?')">
+                                    Refuser
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -43,6 +54,13 @@
                     <div class="alert alert-info">Aucun chantier n'est disponible pour le moment.</div>
                 </div>
             {% endfor %}
+        </div>
+
+        <!-- Lien vers Mes propositions -->
+        <div class="mt-4 text-center">
+            <a href="{{ path('app_entrepreneur_mes_propositions') }}" class="btn btn-outline-info">
+                Mes propositions
+            </a>
         </div>
     </div>
 {% endblock %}

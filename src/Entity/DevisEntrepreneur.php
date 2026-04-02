@@ -3,8 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\DevisEntrepreneurRepository;
-use Doctrine\Common\Collections\ArrayCollection; // Ajouté pour gérer les listes
-use Doctrine\Common\Collections\Collection;      // Ajouté pour gérer les listes
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
@@ -19,8 +19,7 @@ class DevisEntrepreneur
     #[ORM\Column(name: "id_devisentrepreneur")]
     private ?int $id_devisentrepreneur = null;
 
-    // --- LOGIQUE VICH UPLOADER ---
-
+    // --- VICH UPLOADER ---
     #[Vich\UploadableField(mapping: 'entrepreneur_devis', fileNameProperty: 'nomFichierDevis')]
     private ?File $fichierDevis = null;
 
@@ -31,7 +30,6 @@ class DevisEntrepreneur
     private ?\DateTimeImmutable $updatedAt = null;
 
     // --- RELATIONS ---
-
     #[ORM\ManyToOne(targetEntity: Entrepreneur::class, inversedBy: 'devisEntrepreneurs')]
     #[ORM\JoinColumn(name: "id_entrepreneur", referencedColumnName: "id_entrepreneur", nullable: false)]
     private ?Entrepreneur $entrepreneur = null;
@@ -48,12 +46,10 @@ class DevisEntrepreneur
     #[ORM\JoinColumn(name: "id_chantier", referencedColumnName: "id_chantier", nullable: false)]
     private ?Chantier $chantier = null;
 
-    // --- LA CORRECTION EST ICI : Ajout du miroir manquant ---
     #[ORM\OneToMany(mappedBy: 'devisEntrepreneur', targetEntity: DevisEntrepreneurPrestation::class)]
     private Collection $devisEntrepreneurPrestations;
 
     // --- CHAMPS MÉTIER ---
-
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $montant_total = null;
 
@@ -66,14 +62,16 @@ class DevisEntrepreneur
     #[ORM\Column]
     private ?bool $estValide = null;
 
+    // Champ pour le refus de proposition
+    #[ORM\Column(options: ["default" => false])]
+    private bool $estRefuse = false;
+
     public function __construct()
     {
-        // Initialisation indispensable pour éviter les erreurs "null"
         $this->devisEntrepreneurPrestations = new ArrayCollection();
     }
 
-    // --- GETTERS & SETTERS SPECIFIQUES VICH ---
-
+    // --- GETTERS & SETTERS VICH ---
     public function setFichierDevis(?File $fichierDevis = null): void
     {
         $this->fichierDevis = $fichierDevis;
@@ -85,18 +83,13 @@ class DevisEntrepreneur
     public function getFichierDevis(): ?File { return $this->fichierDevis; }
 
     public function setNomFichierDevis(?string $nomFichierDevis): void { $this->nomFichierDevis = $nomFichierDevis; }
-
     public function getNomFichierDevis(): ?string { return $this->nomFichierDevis; }
 
+    public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): self { $this->updatedAt = $updatedAt; return $this; }
+
     // --- AUTRES GETTERS & SETTERS ---
-
     public function getIdDevisEntrepreneur(): ?int { return $this->id_devisentrepreneur; }
-
-    /** @return Collection<int, DevisEntrepreneurPrestation> */
-    public function getDevisEntrepreneurPrestations(): Collection
-    {
-        return $this->devisEntrepreneurPrestations;
-    }
 
     public function getEntrepreneur(): ?Entrepreneur { return $this->entrepreneur; }
     public function setEntrepreneur(?Entrepreneur $entrepreneur): static { $this->entrepreneur = $entrepreneur; return $this; }
@@ -110,6 +103,8 @@ class DevisEntrepreneur
     public function getChantier(): ?Chantier { return $this->chantier; }
     public function setChantier(?Chantier $chantier): static { $this->chantier = $chantier; return $this; }
 
+    public function getDevisEntrepreneurPrestations(): Collection { return $this->devisEntrepreneurPrestations; }
+
     public function getMontantTotal(): ?string { return $this->montant_total; }
     public function setMontantTotal(string $montant_total): static { $this->montant_total = $montant_total; return $this; }
 
@@ -121,4 +116,7 @@ class DevisEntrepreneur
 
     public function isEstValide(): ?bool { return $this->estValide; }
     public function setEstValide(bool $estValide): static { $this->estValide = $estValide; return $this; }
+
+    public function isEstRefuse(): bool { return $this->estRefuse; }
+    public function setEstRefuse(bool $estRefuse): self { $this->estRefuse = $estRefuse; return $this; }
 }
