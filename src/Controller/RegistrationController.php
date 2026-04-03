@@ -46,7 +46,8 @@ class RegistrationController extends AbstractController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
             $email = $user->getEmail();
-            $roles = $form->get('roles')->getData();
+            $roleSelected = $form->get('roles')->getData(); // string car multiple=false
+            $roles = is_array($roleSelected) ? $roleSelected : [$roleSelected];
 
             // Configuration du compte Utilisateur (Connexion)
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
@@ -54,7 +55,7 @@ class RegistrationController extends AbstractController
             $user->setIsVerified(true);
             $entityManager->persist($user);
 
-            // Création du profil professionnel selon le rôle choisi
+            // Création du profil selon le rôle choisi
             if (in_array('ROLE_INSPECTOR', $roles)) {
                 $inspecteur = new Inspecteur();
                 $inspecteur->setEmailI($email);
@@ -75,7 +76,6 @@ class RegistrationController extends AbstractController
                 $entrepreneur->setUtilisateur($user);
                 $entityManager->persist($entrepreneur);
             } elseif (in_array('ROLE_PROPRIETAIRE', $roles)) {
-                // ✅ NOUVEAU: Créer le profil Propriétaire
                 $proprietaire = new Proprietaire();
                 $proprietaire->setEmailP($email);
                 $proprietaire->setNomP($form->get('nomI')->getData());

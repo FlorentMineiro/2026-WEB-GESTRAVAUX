@@ -56,7 +56,6 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
         // 2. Sinon, redirection par défaut selon le rôle
         $user = $token->getUser();
         $roles = $user->getRoles();
-        dump($roles);
 
         if (in_array('ROLE_ENTREPRENEUR', $roles)) {
             return new RedirectResponse($this->urlGenerator->generate('app_entrepreneur_dashboard'));
@@ -64,6 +63,10 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
 
         if (in_array('ROLE_INSPECTOR', $roles)) {
             return new RedirectResponse($this->urlGenerator->generate('app_inspector'));
+        }
+
+        if (in_array('ROLE_PROPRIETAIRE', $roles)) {
+            return new RedirectResponse($this->urlGenerator->generate('app_proprietaire_mes_chantiers'));
         }
 
         return new RedirectResponse($this->urlGenerator->generate('app_home'));

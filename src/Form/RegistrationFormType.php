@@ -70,19 +70,19 @@ class RegistrationFormType extends AbstractType
             ])
             ->add('adresse', TextType::class, [
                 'label' => false,
-                'required' => true,
+                'required' => false,
                 'mapped' => false,
                 'attr' => ['class' => 'form-control-custom', 'placeholder' => 'Numéro et rue']
             ])
-            ->add('codePostal', IntegerType::class, [
+            ->add('codePostal', TextType::class, [
                 'label' => false,
-                'required' => true,
+                'required' => false,
                 'mapped' => false,
                 'attr' => ['class' => 'form-control-custom', 'placeholder' => '75001']
             ])
             ->add('ville', TextType::class, [
                 'label' => false,
-                'required' => true,
+                'required' => false,
                 'mapped' => false,
                 'attr' => ['class' => 'form-control-custom', 'placeholder' => 'Paris']
             ])

@@ -35,6 +35,8 @@
                         ESPACE ENTREPRENEUR
                     {% elseif role_requested == 'inspecteur' %}
                         ESPACE INSPECTEUR
+                    {% elseif role_requested == 'proprietaire' %}
+                        ESPACE PROPRIÉTAIRE
                     {% else %}
                         IMMOSYNC
                     {% endif %}
@@ -74,8 +76,8 @@
 
                 <div class="text-center mt-5">
                     <p class="text-muted mb-2">Pas encore de compte ?</p>
-                    <a href="{{ path('app_register', {role: role_requested == 'entrepreneur' ? 'ROLE_ENTREPRENEUR' : 'ROLE_INSPECTOR'}) }}" class="btn btn-outline-primary rounded-pill px-5 fw-bold">
-                        Créer un profil pro
+                    <a href="{{ path('app_register', {role: role_requested == 'entrepreneur' ? 'ROLE_ENTREPRENEUR' : (role_requested == 'proprietaire' ? 'ROLE_PROPRIETAIRE' : 'ROLE_INSPECTOR')}) }}" class="btn btn-outline-primary rounded-pill px-5 fw-bold">
+                        Créer un profil
                     </a>
                 </div>
             </form>

@@ -34,6 +34,8 @@
                         Création de profil Entrepreneur
                     {% elseif role_requested == 'ROLE_INSPECTOR' %}
                         Création de profil Inspecteur
+                    {% elseif role_requested == 'ROLE_PROPRIETAIRE' %}
+                        Création de profil Propriétaire
                     {% else %}
                         Création de profil professionnel
                     {% endif %}
@@ -70,23 +72,25 @@
                 {{ form_widget(registrationForm.telI, {'attr': {'class': 'form-control-custom', 'placeholder': '06 00 00 00 00'}}) }}
             </div>
 
-            <!-- Nouveaux champs pour l'adresse -->
-            <div class="mb-4">
-                <label class="label-custom">Adresse</label>
-                {{ form_widget(registrationForm.adresse, {'attr': {'class': 'form-control-custom', 'placeholder': 'Numéro et rue'}}) }}
-                {{ form_errors(registrationForm.adresse) }}
-            </div>
-
-            <div class="row g-3 mb-4">
-                <div class="col-md-6">
-                    <label class="label-custom">Code postal</label>
-                    {{ form_widget(registrationForm.codePostal, {'attr': {'class': 'form-control-custom', 'placeholder': '75001'}}) }}
-                    {{ form_errors(registrationForm.codePostal) }}
+            <!-- Champs adresse (uniquement pour Entrepreneur) -->
+            <div id="address-fields" style="display: none;">
+                <div class="mb-4">
+                    <label class="label-custom">Adresse</label>
+                    {{ form_widget(registrationForm.adresse, {'attr': {'class': 'form-control-custom', 'placeholder': 'Numéro et rue'}}) }}
+                    {{ form_errors(registrationForm.adresse) }}
                 </div>
-                <div class="col-md-6">
-                    <label class="label-custom">Ville</label>
-                    {{ form_widget(registrationForm.ville, {'attr': {'class': 'form-control-custom', 'placeholder': 'Paris'}}) }}
-                    {{ form_errors(registrationForm.ville) }}
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="label-custom">Code postal</label>
+                        {{ form_widget(registrationForm.codePostal, {'attr': {'class': 'form-control-custom', 'placeholder': '75001'}}) }}
+                        {{ form_errors(registrationForm.codePostal) }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="label-custom">Ville</label>
+                        {{ form_widget(registrationForm.ville, {'attr': {'class': 'form-control-custom', 'placeholder': 'Paris'}}) }}
+                        {{ form_errors(registrationForm.ville) }}
+                    </div>
                 </div>
             </div>
 
@@ -116,4 +120,27 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var radios = document.querySelectorAll('input[type="radio"][name="registration_form[roles]"]');
+            var addressFields = document.getElementById('address-fields');
+
+            function toggleAddress() {
+                var selected = document.querySelector('input[type="radio"][name="registration_form[roles]"]:checked');
+                if (selected && selected.value === 'ROLE_ENTREPRENEUR') {
+                    addressFields.style.display = 'block';
+                } else {
+                    addressFields.style.display = 'none';
+                }
+            }
+
+            radios.forEach(function(radio) {
+                radio.addEventListener('change', toggleAddress);
+            });
+
+            // Initialiser l'état au chargement
+            toggleAddress();
+        });
+    </script>
 {% endblock %}
