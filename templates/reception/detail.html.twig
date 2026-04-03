@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+{% block title %}Réception - Chantier #{{ reception.chantier.idChantier }}{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <h1 class="mb-4">Grille de réception - Chantier #{{ reception.chantier.idChantier }}</h1>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">Ajouter une réserve</div>
+                    <div class="card-body">
+                        {{ form_start(form) }}
+                        {{ form_widget(form) }}
+                        <button type="submit" class="btn btn-primary">Ajouter</button>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+
+                {% if reception.reserves|length > 0 %}
+                    <div class="card">
+                        <div class="card-header">Réserves ({{ reception.reserves|length }})</div>
+                        <table class="table mb-0">
+                            <thead>
+                            <tr>
+                                <th>Titre</th>
+                                <th>Gravité</th>
+                                <th>Statut</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for reserve in reception.reserves %}
+                                <tr>
+                                    <td>{{ reserve.titre }}</td>
+                                    <td>
+                                            <span class="badge bg-{% if reserve.gravite == 'Grave' %}danger{% elif reserve.gravite == 'Moyenne' %}warning{% else %}info{% endif %}">
+                                                {{ reserve.gravite }}
+                                            </span>
+                                    </td>
+                                    <td>{{ reserve.statut }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">Signature</div>
+                    <div class="card-body">
+                        <canvas id="signatureCanvas" width="300" height="200"
+                                style="border: 1px solid #ccc; cursor: crosshair;"></canvas>
+                        <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="clearSignature()">
+                            Effacer
+                        </button>
+
+                        <form method="POST" action="{{ path('app_reception_valider', {'reception': reception.idReception}) }}" class="mt-3">
+                            <input type="hidden" id="signatureInput" name="signature" value="">
+                            <textarea name="observations" class="form-control mb-2" rows="3" placeholder="Observations finales..."></textarea>
+                            <button type="submit" class="btn btn-success w-100" onclick="saveSignature()">
+                                <i class="bi bi-check-circle me-2"></i>Valider la réception
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        });
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function saveSignature() {
+            document.getElementById('signatureInput').value = canvas.toDataURL();
+        }
+    </script>
+{% endblock %}
