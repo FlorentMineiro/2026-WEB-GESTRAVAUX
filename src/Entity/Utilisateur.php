@@ -36,6 +36,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(mappedBy: 'utilisateur', targetEntity: Inspecteur::class, cascade: ['persist', 'remove'])]
     private ?Inspecteur $inspecteur = null;
 
+    #[ORM\OneToOne(mappedBy: 'utilisateur', targetEntity: Proprietaire::class, cascade: ['persist', 'remove'])]
+    private ?Proprietaire $proprietaire = null;
+
     public function getId(): ?int { return $this->id; }
 
     public function getEmail(): ?string { return $this->email; }
@@ -77,6 +80,16 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
             $inspecteur->setUtilisateur($this);
         }
         $this->inspecteur = $inspecteur;
+        return $this;
+    }
+
+    public function getProprietaire(): ?Proprietaire { return $this->proprietaire; }
+    public function setProprietaire(?Proprietaire $proprietaire): static
+    {
+        if ($proprietaire !== null && $proprietaire->getUtilisateur() !== $this) {
+            $proprietaire->setUtilisateur($this);
+        }
+        $this->proprietaire = $proprietaire;
         return $this;
     }
 }

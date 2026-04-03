@@ -142,6 +142,7 @@
                 <a href="{{ path('app_login', {role: 'entrepreneur'}) }}" class="btn btn-success btn-action w-100">Accès Devis</a>
             </div>
 
+
             {# Propriétaires #}
             <div class="card-role shadow-sm">
                 <div>
@@ -151,7 +152,10 @@
                     <h3 class="fw-bold h5">Propriétaires</h3>
                     <p class="text-muted small my-3">Suivi d'avancement et validation budgétaire.</p>
                 </div>
-                <button class="btn btn-outline-secondary btn-action w-100" disabled>Suivi Client</button>
+                <!-- ✅ FIX: Utiliser le login avec le role propriétaire -->
+                <a href="{{ path('app_login', {role: 'proprietaire'}) }}" class="btn btn-outline-secondary btn-action w-100">
+                    SUIVI CLIENT
+                </a>
             </div>
         </div>
     </div>

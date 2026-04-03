@@ -16,7 +16,7 @@ class Proprietaire
     #[ORM\Column(name: "id_proprietaire")]
     private ?int $id_proprietaire = null;
 
-    #[ORM\OneToOne(cascade: ['persist'])]
+    #[ORM\OneToOne(inversedBy: 'proprietaire', cascade: ['persist'])]
     #[ORM\JoinColumn(name: "id_utilisateur", referencedColumnName: "id", nullable: true)]
     private ?Utilisateur $utilisateur = null;
 

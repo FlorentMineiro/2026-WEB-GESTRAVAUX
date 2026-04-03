@@ -5,7 +5,7 @@
     <div class="container mt-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
                 <li class="breadcrumb-item active">Mes chantiers</li>
             </ol>
         </nav>
@@ -45,7 +45,7 @@
                                         </div>
                                         <p class="small text-muted">
                                             Statut :
-                                            <span class="badge bg-{% if item.avancement.statut == 'Terminé' %}success{% elif item.avancement.statut == 'En cours' %}info{% else %}warning{% endif %}">
+                                            <span class="badge bg-{% if item.avancement.statut == 'Terminé' %}success{% elseif item.avancement.statut == 'En cours' %}info{% else %}warning{% endif %}">
                                                 {{ item.avancement.statut }}
                                             </span>
                                         </p>

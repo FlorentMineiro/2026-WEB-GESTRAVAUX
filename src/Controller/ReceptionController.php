@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/reception')]
-#[IsGranted('ROLE_INSPECTEUR')]
+#[IsGranted('ROLE_INSPECTOR')]
 final class ReceptionController extends AbstractController
 {
     #[Route('/chantier/{chantier}/creer', name: 'app_reception_creer')]
