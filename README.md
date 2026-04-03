@@ -1,5 +1,4 @@
-﻿
-## Accéder à l'application
+﻿## Accéder à l'application
 
 Une fois lancée, l'application est accessible aux adresses suivantes :
 
@@ -31,9 +30,17 @@ Un compte entrepreneur est également disponible :
 | yann@gmail.com    | Yann94       |
 | chantal@gmail.com | Chantal94    |
 
+### Propriétaires
+
+Un compte propriétaire est également disponible :
+
+| Email             | Mot de passe |
+|-------------------|--------------|
+| jose@gmail.com    | Jose94       |
+
 Pour se connecter avec un de ces comptes :
 1. Rendez-vous sur http://localhost:8000
-2. Cliquez sur **"Accéder"** dans la carte **Inspecteurs** ou **Entrepreneurs** selon votre profil
+2. Cliquez sur **"Accéder"** dans la carte **Inspecteurs**, **Entrepreneurs** ou **Propriétaires** selon votre profil
 3. Entrez l'email et le mot de passe du compte choisi
 4. Cliquez sur **"ACCÉDER AU PORTAIL"**
 
@@ -49,9 +56,9 @@ Sur la page d'accueil, vous avez le choix entre :
 
 - **Inspecteurs** : pour les professionnels du diagnostic et des rapports terrain
 - **Entrepreneurs** : pour répondre aux appels d'offres et soumettre des devis
-- **Propriétaires** : espace de suivi client (non disponible actuellement)
+- **Propriétaires** : espace de suivi d'avancement et de réception des travaux
 
-Cliquez sur le bouton **"Accéder"** ou **"Accès Devis"** selon votre profil.
+Cliquez sur le bouton **"Accéder"**, **"Accès Devis"** ou **"Suivi Client"** selon votre profil.
 
 ### Étape 3 : Créer un compte (première utilisation)
 
@@ -60,7 +67,7 @@ Si vous n'avez pas encore de compte :
 1. Sur la page de connexion, cliquez sur **"Créer un profil pro"**
 2. Remplissez le formulaire d'inscription :
     - **Email** : votre adresse email professionnelle
-    - **Type de profil** : Inspecteur ou Entrepreneur
+    - **Type de profil** : Inspecteur, Entrepreneur ou Propriétaire
     - **Nom et Prénom**
     - **Téléphone**
     - **Mot de passe** : minimum 6 caractères
