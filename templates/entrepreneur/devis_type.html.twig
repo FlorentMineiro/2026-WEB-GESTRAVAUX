@@ -1,23 +1,89 @@
 {% extends 'base.html.twig' %}
-{% block title %}Devis type - Chantier #{{ chantier.id }}{% endblock %}
+{% block title %}Devis type - Chantier #{{ chantier.idChantier }}{% endblock %}
 {% block body %}
     <div class="container mt-4">
-        <h1>Devis type – Chantier #{{ chantier.idChantier }}</h1>
-        <p><strong>Adresse :</strong> {{ chantier.bien.adresse }}</p>
-        <table class="table table-bordered">
-            <thead>
-            <tr><th>Prestation</th><th>Quantité</th><th>Prix unitaire (€)</th></tr>
-            </thead>
-            <tbody>
-            {% for presta in prestations %}
-                <tr>
-                    <td>{{ presta.prestation.libelle }}</td>
-                    <td>{{ presta.quantite }}</td>
-                    <td>{{ presta.prixUnitaire }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        <a href="{{ path('app_entrepreneur_repondre', {'id_chantier': chantier.idChantier}) }}" class="btn btn-primary">Soumettre mon devis</a>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_entrepreneur_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Devis type - Chantier #{{ chantier.idChantier }}</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <div class="col-md-8">
+                <h1>Devis type – Chantier #{{ chantier.idChantier }}</h1>
+                <p><strong>Adresse :</strong> {{ chantier.bien.adresse }}</p>
+
+                <div class="card">
+                    <div class="card-header">
+                        Prestations incluses
+                    </div>
+                    <table class="table table-bordered mb-0">
+                        <thead>
+                        <tr>
+                            <th>Prestation</th>
+                            <th>Quantité</th>
+                            <th class="text-end">Prix unitaire (€)</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% set totalDevis = 0 %}
+                        {% for presta in prestations %}
+                            {% set sousTotal = presta.quantiteP * presta.prestation.prixReference %}
+                            {% set totalDevis = totalDevis + sousTotal %}
+                            <tr>
+                                <td>{{ presta.prestation.libellePresta }}</td>
+                                <td class="text-center">{{ presta.quantiteP }}</td>
+                                <td class="text-end">{{ presta.prestation.prixReference|number_format(2, ',', ' ') }} €</td>
+                                <td class="text-end"><strong>{{ (sousTotal)|number_format(2, ',', ' ') }} €</strong></td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Aucune prestation pour ce devis</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Total estimé :</th>
+                            <th class="text-end text-success"><h5>{{ totalDevis|number_format(2, ',', ' ') }} €</h5></th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{{ path('app_entrepreneur_repondre', {'chantier': chantier.idChantier}) }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-file-earmark-text me-2"></i>Soumettre mon devis
+                    </a>
+                    <a href="{{ path('app_entrepreneur_dashboard') }}" class="btn btn-secondary btn-lg">
+                        Retour
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-header">Informations du chantier</div>
+                    <div class="card-body">
+                        <p>
+                            <strong>Inspecteur :</strong><br>
+                            {{ chantier.inspecteur.nomI }}
+                        </p>
+                        <p>
+                            <strong>Date de création :</strong><br>
+                            {{ chantier.dateCreation|date('d/m/Y') }}
+                        </p>
+                        {% if chantier.observations %}
+                            <p>
+                                <strong>Observations :</strong><br>
+                                <em>"{{ chantier.observations }}"</em>
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}
