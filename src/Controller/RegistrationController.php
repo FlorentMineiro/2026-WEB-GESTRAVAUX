@@ -29,26 +29,27 @@ class RegistrationController extends AbstractController
     ): Response {
         $user = new Utilisateur();
 
-        // Récupération du rôle dans l'URL pour pré-remplir le formulaire (?role=ROLE_ENTREPRENEUR ou ?role=entrepreneur)
+        // Récupération du rôle dans l'URL pour pré-remplir le formulaire
         $roleRequested = $request->query->get('role');
-        $roleRequestedForDisplay = $roleRequested; // ← Garder la version pour le template
-
-        if ($roleRequested) {
-            // ✅ Accepter les deux formats: 'proprietaire' ou 'ROLE_PROPRIETAIRE'
-            if (!str_starts_with($roleRequested, 'ROLE_')) {
-                $roleRequested = 'ROLE_' . strtoupper($roleRequested);
-            }
-            $user->setRoles([$roleRequested]);
+        if ($roleRequested && !str_starts_with($roleRequested, 'ROLE_')) {
+            $roleRequested = 'ROLE_' . strtoupper($roleRequested);
         }
 
         $form = $this->createForm(RegistrationFormType::class, $user);
+
+        // Pré-sélectionner le radio button si role passé en URL
+        if ($roleRequested && !$form->isSubmitted()) {
+            $form->get('roles')->setData($roleRequested);
+        }
+
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
             $email = $user->getEmail();
-            $roles = $form->get('roles')->getData();
+            $roleSelected = $form->get('roles')->getData(); // string car multiple=false + mapped=false
+            $roles = [$roleSelected];
 
             // Configuration du compte Utilisateur (Connexion)
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
@@ -77,7 +78,6 @@ class RegistrationController extends AbstractController
                 $entrepreneur->setUtilisateur($user);
                 $entityManager->persist($entrepreneur);
             } elseif (in_array('ROLE_PROPRIETAIRE', $roles)) {
-                // ✅ NOUVEAU: Créer le profil Propriétaire
                 $proprietaire = new Proprietaire();
                 $proprietaire->setEmailP($email);
                 $proprietaire->setNomP($form->get('nomI')->getData());
@@ -105,7 +105,7 @@ class RegistrationController extends AbstractController
 
         return $this->render('registration/register.html.twig', [
             'registrationForm' => $form->createView(),
-            'role_requested' => $roleRequestedForDisplay,  // ← Utiliser la version string
+            'role_requested' => $roleRequested,
         ]);
     }
 }

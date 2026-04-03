@@ -32,6 +32,7 @@ class RegistrationFormType extends AbstractType
                 ],
                 'multiple' => false,      // Un seul choix
                 'expanded' => true,       // Boutons radio
+                'mapped' => false,        // Ne pas mapper sur l'entité (roles = array, form = string)
                 'label' => false,
                 'attr' => ['class' => 'role-radio-group']
             ])
