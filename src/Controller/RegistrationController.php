@@ -31,6 +31,8 @@ class RegistrationController extends AbstractController
 
         // Récupération du rôle dans l'URL pour pré-remplir le formulaire (?role=ROLE_ENTREPRENEUR ou ?role=entrepreneur)
         $roleRequested = $request->query->get('role');
+        $roleRequestedForDisplay = $roleRequested; // ← Garder la version pour le template
+
         if ($roleRequested) {
             // ✅ Accepter les deux formats: 'proprietaire' ou 'ROLE_PROPRIETAIRE'
             if (!str_starts_with($roleRequested, 'ROLE_')) {
@@ -46,8 +48,7 @@ class RegistrationController extends AbstractController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
             $email = $user->getEmail();
-            $roleSelected = $form->get('roles')->getData(); // string car multiple=false
-            $roles = is_array($roleSelected) ? $roleSelected : [$roleSelected];
+            $roles = $form->get('roles')->getData();
 
             // Configuration du compte Utilisateur (Connexion)
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
@@ -55,7 +56,7 @@ class RegistrationController extends AbstractController
             $user->setIsVerified(true);
             $entityManager->persist($user);
 
-            // Création du profil selon le rôle choisi
+            // Création du profil professionnel selon le rôle choisi
             if (in_array('ROLE_INSPECTOR', $roles)) {
                 $inspecteur = new Inspecteur();
                 $inspecteur->setEmailI($email);
@@ -76,6 +77,7 @@ class RegistrationController extends AbstractController
                 $entrepreneur->setUtilisateur($user);
                 $entityManager->persist($entrepreneur);
             } elseif (in_array('ROLE_PROPRIETAIRE', $roles)) {
+                // ✅ NOUVEAU: Créer le profil Propriétaire
                 $proprietaire = new Proprietaire();
                 $proprietaire->setEmailP($email);
                 $proprietaire->setNomP($form->get('nomI')->getData());
@@ -103,7 +105,7 @@ class RegistrationController extends AbstractController
 
         return $this->render('registration/register.html.twig', [
             'registrationForm' => $form->createView(),
-            'role_requested' => $roleRequested,
+            'role_requested' => $roleRequestedForDisplay,  // ← Utiliser la version string
         ]);
     }
 }
