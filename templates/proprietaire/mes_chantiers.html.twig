@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+{% block title %}Détails du chantier - Propriétaire{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_proprietaire_mes_chantiers') }}">Mes chantiers</a></li>
+                <li class="breadcrumb-item active">Chantier #{{ chantier.idChantier }}</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-4">Chantier #{{ chantier.idChantier }}</h1>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">Informations du bien</div>
+                    <div class="card-body">
+                        <p><strong>Adresse :</strong> {{ chantier.bien.adresseB }}</p>
+                        <p><strong>Ville :</strong> {{ chantier.bien.villeB }} {{ chantier.bien.codePostalB }}</p>
+                        <p><strong>Surface :</strong> {{ chantier.bien.surface }} m²</p>
+                    </div>
+                </div>
+
+                {% if avancementActuel %}
+                    <div class="card mb-4">
+                        <div class="card-header">Avancement des travaux</div>
+                        <div class="card-body">
+                            <h4>{{ avancementActuel.pourcentage }}%</h4>
+                            <div class="progress mb-3" style="height: 30px;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: {{ avancementActuel.pourcentage }}%"
+                                     aria-valuenow="{{ avancementActuel.pourcentage }}"
+                                     aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                            <p>
+                                <strong>Statut :</strong>
+                                <span class="badge bg-{% if avancementActuel.statut == 'Terminé' %}success{% elif avancementActuel.statut == 'En cours' %}info{% else %}warning{% endif %}">
+                                    {{ avancementActuel.statut }}
+                                </span>
+                            </p>
+                            <p>
+                                <strong>Entrepreneur :</strong> {{ avancementActuel.entrepreneur.nomE }} {{ avancementActuel.entrepreneur.prenomE }}
+                            </p>
+                            <p class="text-muted">
+                                Mise à jour : {{ avancementActuel.dateMiseAJour|date('d/m/Y H:i') }}
+                            </p>
+                            {% if avancementActuel.description %}
+                                <p>
+                                    <strong>Description :</strong><br>
+                                    {{ avancementActuel.description }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if avancementActuel.photos|length > 0 %}
+                        <div class="card mb-4">
+                            <div class="card-header">Photos d'avancement</div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for photo in avancementActuel.photos %}
+                                        <div class="col-md-4 mb-3">
+                                            <div class="card">
+                                                <img src="{{ asset('uploads/photo_avancement/' ~ photo.nomFichier) }}"
+                                                     class="card-img-top" alt="Photo">
+                                                <div class="card-body">
+                                                    {% if photo.description %}
+                                                        <p class="card-text small">{{ photo.description }}</p>
+                                                    {% endif %}
+                                                    <p class="card-text"><small class="text-muted">{{ photo.dateUpload|date('d/m/Y H:i') }}</small></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Le suivi des travaux n'a pas commencé.
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">Informations du chantier</div>
+                    <div class="card-body">
+                        <p>
+                            <strong>Inspecteur :</strong><br>
+                            {{ chantier.inspecteur.nomI }} {{ chantier.inspecteur.prenomI }}<br>
+                            <small class="text-muted">{{ chantier.inspecteur.emailI }}</small>
+                        </p>
+                        <p>
+                            <strong>Date de création :</strong><br>
+                            {{ chantier.dateCreation|date('d/m/Y') }}
+                        </p>
+                        {% if chantier.observations %}
+                            <p>
+                                <strong>Observations :</strong><br>
+                                <em>{{ chantier.observations }}</em>
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

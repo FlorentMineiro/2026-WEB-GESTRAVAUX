@@ -12,7 +12,17 @@
         </div>
 
         {% for message in app.flashes('success') %}
-            <div class="alert alert-success">{{ message }}</div>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('warning') %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         {% endfor %}
 
         <div class="row">
@@ -22,8 +32,8 @@
                         <div class="card-body">
                             <h5 class="card-title text-primary">Chantier #{{ chantier.idChantier }}</h5>
                             <p class="card-text">
-                                <strong>Bien :</strong> {{ chantier.bien.adresse ?? 'Non renseigné' }}<br>
-                                <strong>Ville :</strong> {{ chantier.bien.ville ?? 'Non renseigné' }}<br>
+                                <strong>Bien :</strong> {{ chantier.bien.adresseB ?? 'Non renseigné' }}<br>
+                                <strong>Ville :</strong> {{ chantier.bien.villeB ?? 'Non renseigné' }}<br>
                                 <strong>Date création :</strong> {{ chantier.dateCreation|date('d/m/Y') }}
                             </p>
                             <p class="small text-muted">
@@ -60,7 +70,6 @@
             {% endfor %}
         </div>
 
-        <!-- Liens de navigation -->
         <div class="mt-4 text-center d-flex justify-content-center gap-3">
             <a href="{{ path('app_entrepreneur_mes_propositions') }}" class="btn btn-outline-info">
                 <i class="bi bi-file-earmark-text me-1"></i>Mes propositions

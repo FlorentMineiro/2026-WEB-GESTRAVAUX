@@ -28,13 +28,13 @@ final class EntrepreneurController extends AbstractController
     public function index(EntityManagerInterface $em): Response
     {
         $entrepreneur = $this->getUser()->getEntrepreneur();
-        // Exclure les chantiers déjà répondus (devis ou refus)
         $qb = $em->createQueryBuilder();
         $qb->select('c')
             ->from(Chantier::class, 'c')
             ->where('c.estTermine = false')
             ->andWhere('NOT EXISTS (SELECT d FROM App\Entity\DevisEntrepreneur d WHERE d.chantier = c AND d.entrepreneur = :entrepreneur)')
-            ->setParameter('entrepreneur', $entrepreneur);
+            ->setParameter('entrepreneur', $entrepreneur)
+            ->orderBy('c.dateCreation', 'DESC');
         $chantiers = $qb->getQuery()->getResult();
 
         return $this->render('entrepreneur/index.html.twig', [
@@ -48,12 +48,24 @@ final class EntrepreneurController extends AbstractController
         Request $request,
         EntityManagerInterface $em
     ): Response {
+        $entrepreneur = $this->getUser()->getEntrepreneur();
+        $existant = $em->getRepository(DevisEntrepreneur::class)->findOneBy([
+            'chantier' => $chantier,
+            'entrepreneur' => $entrepreneur,
+        ]);
+
+        if ($existant) {
+            $this->addFlash('warning', 'Vous avez déjà soumis une réponse à ce chantier.');
+            return $this->redirectToRoute('app_entrepreneur_dashboard');
+        }
+
         $devis = new DevisEntrepreneur();
         $devis->setChantier($chantier);
-        $devis->setEntrepreneur($this->getUser()->getEntrepreneur());
+        $devis->setEntrepreneur($entrepreneur);
         $devis->setInspecteur($chantier->getInspecteur());
         $devis->setDateProposition(new \DateTime());
         $devis->setEstValide(false);
+        $devis->setEstRefuse(false);
 
         $form = $this->createForm(DevisEntrepreneurType::class, $devis);
         $form->handleRequest($request);
@@ -61,13 +73,14 @@ final class EntrepreneurController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($devis);
             $em->flush();
-            // Récupérer l'email de l'inspecteur
-            $inspecteurEmail = $chantier->getInspecteur()->getEmailI(); // adapte selon ton entité Inspecteur
+
+            $inspecteurEmail = $chantier->getInspecteur()->getEmailI();
+            $entrepreneurNom = $entrepreneur->getNomE();
 
             $this->notificationService->notifierInspecteurNouveauDevis(
                 $inspecteurEmail,
                 $chantier->getIdChantier(),
-                $this->getUser()->getEntrepreneur()->getNomE()
+                $entrepreneurNom
             );
 
             $this->notificationService->notifierSoumissionDevis(
@@ -90,7 +103,11 @@ final class EntrepreneurController extends AbstractController
     {
         $devisType = $chantier->getDevisType();
         if (!$devisType) {
-            throw $this->createNotFoundException('Aucun devis type pour ce chantier.');
+            return $this->render('entrepreneur/devis_type.html.twig', [
+                'chantier' => $chantier,
+                'devisType' => null,
+                'prestations' => [],
+            ]);
         }
         return $this->render('entrepreneur/devis_type.html.twig', [
             'chantier' => $chantier,
@@ -112,19 +129,21 @@ final class EntrepreneurController extends AbstractController
         ]);
     }
 
-    // Méthode refuserChantier CORRIGÉE :
     #[Route('/chantier/{chantier}/refuser', name: 'app_entrepreneur_refuser')]
     public function refuserChantier(Chantier $chantier, EntityManagerInterface $em): Response
     {
         $entrepreneur = $this->getUser()->getEntrepreneur();
+
         $existant = $em->getRepository(DevisEntrepreneur::class)->findOneBy([
             'chantier' => $chantier,
             'entrepreneur' => $entrepreneur,
         ]);
+
         if ($existant) {
             $this->addFlash('warning', 'Vous avez déjà répondu à ce chantier.');
             return $this->redirectToRoute('app_entrepreneur_dashboard');
         }
+
         $refus = new DevisEntrepreneur();
         $refus->setChantier($chantier);
         $refus->setEntrepreneur($entrepreneur);
@@ -135,11 +154,10 @@ final class EntrepreneurController extends AbstractController
         $em->persist($refus);
         $em->flush();
 
-        // ✅ BUG FIX 5 : Notifier l'inspecteur du refus
         $this->notificationService->notifierRefusChantier(
             $chantier->getInspecteur()->getEmailI(),
             $chantier->getIdChantier(),
-            $this->getUser()->getEntrepreneur()->getNomE()
+            $entrepreneur->getNomE()
         );
 
         $this->addFlash('success', 'Vous avez refusé ce chantier. L\'inspecteur a été averti.');
@@ -154,7 +172,6 @@ final class EntrepreneurController extends AbstractController
         $user = $this->getUser();
         $allMessages = $messageRepo->findConversationsForUser($user);
 
-        // Grouper par chantier pour lister les conversations
         $conversations = [];
         foreach ($allMessages as $msg) {
             $chantierId = $msg->getChantier()->getIdChantier();
@@ -187,11 +204,12 @@ final class EntrepreneurController extends AbstractController
         $user = $this->getUser();
         $inspecteurUser = $chantier->getInspecteur()->getUtilisateur();
 
+        // ✅ FIX: Si pas de compte, afficher message au lieu de bloquer
         if (!$inspecteurUser) {
-            throw $this->createNotFoundException('L\'inspecteur de ce chantier n\'a pas de compte utilisateur.');
+            $this->addFlash('warning', 'L\'inspecteur de ce chantier n\'a pas encore de compte. La messagerie n\'est pas disponible.');
+            return $this->redirectToRoute('app_entrepreneur_dashboard');
         }
 
-        // Marquer les messages reçus comme lus
         $messages = $messageRepo->findConversation($user, $inspecteurUser, $chantier);
         foreach ($messages as $msg) {
             if ($msg->getDestinataire() === $user && !$msg->isEstLu()) {
@@ -200,7 +218,6 @@ final class EntrepreneurController extends AbstractController
         }
         $em->flush();
 
-        // Formulaire d'envoi
         $newMessage = new Message();
         $form = $this->createForm(MessageType::class, $newMessage);
         $form->handleRequest($request);
@@ -213,7 +230,6 @@ final class EntrepreneurController extends AbstractController
             $em->persist($newMessage);
             $em->flush();
 
-            // Notification email
             $this->notificationService->notifierNouveauMessage(
                 $inspecteurUser->getEmail(),
                 $user->getEmail(),

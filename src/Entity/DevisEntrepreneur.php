@@ -50,8 +50,9 @@ class DevisEntrepreneur
     private Collection $devisEntrepreneurPrestations;
 
     // --- CHAMPS MÉTIER ---
+    // ✅ FIX: Changé de string à float pour cohérence mathématique
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
-    private ?string $montant_total = null;
+    private ?float $montant_total = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $date_debut_travaux = null;
@@ -105,8 +106,9 @@ class DevisEntrepreneur
 
     public function getDevisEntrepreneurPrestations(): Collection { return $this->devisEntrepreneurPrestations; }
 
-    public function getMontantTotal(): ?string { return $this->montant_total; }
-    public function setMontantTotal(?string $montant_total): static { $this->montant_total = $montant_total; return $this; }
+    // ✅ FIX: Typage correct du montant (float)
+    public function getMontantTotal(): ?float { return $this->montant_total; }
+    public function setMontantTotal(?float $montant_total): static { $this->montant_total = $montant_total; return $this; }
 
     public function getDateDebutTravaux(): ?\DateTime { return $this->date_debut_travaux; }
     public function setDateDebutTravaux(?\DateTime $date_debut_travaux): static { $this->date_debut_travaux = $date_debut_travaux; return $this; }
