@@ -28,7 +28,6 @@ final class EntrepreneurController extends AbstractController
     public function index(EntityManagerInterface $em): Response
     {
         $entrepreneur = $this->getUser()->getEntrepreneur();
-        // ✅ FIX: Exclure les chantiers déjà répondus (devis ou refus)
         $qb = $em->createQueryBuilder();
         $qb->select('c')
             ->from(Chantier::class, 'c')
@@ -49,7 +48,6 @@ final class EntrepreneurController extends AbstractController
         Request $request,
         EntityManagerInterface $em
     ): Response {
-        // ✅ FIX: Vérifier que l'entrepreneur n'a pas déjà répondu
         $entrepreneur = $this->getUser()->getEntrepreneur();
         $existant = $em->getRepository(DevisEntrepreneur::class)->findOneBy([
             'chantier' => $chantier,
@@ -76,18 +74,15 @@ final class EntrepreneurController extends AbstractController
             $em->persist($devis);
             $em->flush();
 
-            // ✅ FIX: Récupérer l'email de l'inspecteur correctement
             $inspecteurEmail = $chantier->getInspecteur()->getEmailI();
             $entrepreneurNom = $entrepreneur->getNomE();
 
-            // Notifier l'inspecteur
             $this->notificationService->notifierInspecteurNouveauDevis(
                 $inspecteurEmail,
                 $chantier->getIdChantier(),
                 $entrepreneurNom
             );
 
-            // Notifier l'entrepreneur
             $this->notificationService->notifierSoumissionDevis(
                 $this->getUser()->getEmail(),
                 $chantier->getIdChantier()
@@ -108,7 +103,11 @@ final class EntrepreneurController extends AbstractController
     {
         $devisType = $chantier->getDevisType();
         if (!$devisType) {
-            throw $this->createNotFoundException('Aucun devis type n\'est disponible pour ce chantier.');
+            return $this->render('entrepreneur/devis_type.html.twig', [
+                'chantier' => $chantier,
+                'devisType' => null,
+                'prestations' => [],
+            ]);
         }
         return $this->render('entrepreneur/devis_type.html.twig', [
             'chantier' => $chantier,
@@ -135,7 +134,6 @@ final class EntrepreneurController extends AbstractController
     {
         $entrepreneur = $this->getUser()->getEntrepreneur();
 
-        // ✅ FIX: Vérifier qu'on n'a pas déjà répondu
         $existant = $em->getRepository(DevisEntrepreneur::class)->findOneBy([
             'chantier' => $chantier,
             'entrepreneur' => $entrepreneur,
@@ -146,7 +144,6 @@ final class EntrepreneurController extends AbstractController
             return $this->redirectToRoute('app_entrepreneur_dashboard');
         }
 
-        // Créer un enregistrement de refus
         $refus = new DevisEntrepreneur();
         $refus->setChantier($chantier);
         $refus->setEntrepreneur($entrepreneur);
@@ -157,7 +154,6 @@ final class EntrepreneurController extends AbstractController
         $em->persist($refus);
         $em->flush();
 
-        // ✅ FIX: Notifier l'inspecteur du refus (cette méthode existe dans NotificationService)
         $this->notificationService->notifierRefusChantier(
             $chantier->getInspecteur()->getEmailI(),
             $chantier->getIdChantier(),
@@ -176,7 +172,6 @@ final class EntrepreneurController extends AbstractController
         $user = $this->getUser();
         $allMessages = $messageRepo->findConversationsForUser($user);
 
-        // ✅ FIX: Grouper par chantier pour lister les conversations
         $conversations = [];
         foreach ($allMessages as $msg) {
             $chantierId = $msg->getChantier()->getIdChantier();
@@ -213,7 +208,6 @@ final class EntrepreneurController extends AbstractController
             throw $this->createNotFoundException('L\'inspecteur de ce chantier n\'a pas de compte utilisateur.');
         }
 
-        // ✅ FIX: Marquer les messages reçus comme lus
         $messages = $messageRepo->findConversation($user, $inspecteurUser, $chantier);
         foreach ($messages as $msg) {
             if ($msg->getDestinataire() === $user && !$msg->isEstLu()) {
@@ -222,7 +216,6 @@ final class EntrepreneurController extends AbstractController
         }
         $em->flush();
 
-        // Formulaire d'envoi
         $newMessage = new Message();
         $form = $this->createForm(MessageType::class, $newMessage);
         $form->handleRequest($request);
@@ -235,7 +228,6 @@ final class EntrepreneurController extends AbstractController
             $em->persist($newMessage);
             $em->flush();
 
-            // Notification email
             $this->notificationService->notifierNouveauMessage(
                 $inspecteurUser->getEmail(),
                 $user->getEmail(),
@@ -253,49 +245,5 @@ final class EntrepreneurController extends AbstractController
             'form' => $form->createView(),
             'interlocuteur' => $inspecteurUser,
         ]);
-    }
-    // Ajouter cette méthode au EntrepreneurController
-// (après la méthode voirDevisType)
-
-    #[Route('/chantier/{chantier}/envoyer-message', name: 'app_entrepreneur_envoyer_message', methods: ['POST'])]
-    public function envoyerMessage(
-        Chantier $chantier,
-        Request $request,
-        EntityManagerInterface $em
-    ): Response {
-        $user = $this->getUser();
-        $inspecteurUser = $chantier->getInspecteur()->getUtilisateur();
-
-        if (!$inspecteurUser) {
-            throw $this->createNotFoundException('L\'inspecteur n\'a pas de compte utilisateur.');
-        }
-
-        $message = $request->request->get('message');
-
-        if (!$message || trim($message) === '') {
-            $this->addFlash('error', 'Le message ne peut pas être vide.');
-            return $this->redirectToRoute('app_entrepreneur_repondre', ['chantier' => $chantier->getIdChantier()]);
-        }
-
-        // Créer l'entité Message
-        $newMessage = new Message();
-        $newMessage->setExpediteur($user);
-        $newMessage->setDestinataire($inspecteurUser);
-        $newMessage->setChantier($chantier);
-        $newMessage->setContenu($message); // Assurez-vous que Message a un champ contenu/texte
-        $newMessage->setDateEnvoi(new \DateTime());
-
-        $em->persist($newMessage);
-        $em->flush();
-
-        // Notification
-        $this->notificationService->notifierNouveauMessage(
-            $inspecteurUser->getEmail(),
-            $user->getEmail(),
-            $chantier->getIdChantier()
-        );
-
-        $this->addFlash('success', 'Votre message a été envoyé à l\'inspecteur.');
-        return $this->redirectToRoute('app_entrepreneur_repondre', ['chantier' => $chantier->getIdChantier()]);
     }
 }
