@@ -28,9 +28,10 @@
                     <tr>
                         <td>
                             <strong>Chantier #{{ d.chantier.idChantier }}</strong><br>
-                            <small class="text-muted">{{ d.chantier.bien.adresse }}</small>
+                            <!-- ✅ FIX: Changé de .adresse à .adresseB -->
+                            <small class="text-muted">{{ d.chantier.bien.adresseB }}</small>
                         </td>
-                        <td>{{ d.date_proposition|date('d/m/Y') }}</td>
+                        <td>{{ d.dateProposition|date('d/m/Y') }}</td>
                         <td class="text-end">
                             <strong>{{ d.montantTotal|number_format(2, ',', ' ') }} €</strong>
                         </td>
@@ -52,7 +53,6 @@
                         </td>
                         <td class="text-center">
                             {% if d.nomFichierDevis and not d.estRefuse %}
-                                <!-- ✅ FIX: Protection du PDF - affichage conditionnel -->
                                 <a href="{{ asset('uploads/devis/' ~ d.nomFichierDevis) }}"
                                    target="_blank"
                                    class="btn btn-sm btn-info"
