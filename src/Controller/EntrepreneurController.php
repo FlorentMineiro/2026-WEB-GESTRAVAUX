@@ -28,13 +28,14 @@ final class EntrepreneurController extends AbstractController
     public function index(EntityManagerInterface $em): Response
     {
         $entrepreneur = $this->getUser()->getEntrepreneur();
-        // Exclure les chantiers déjà répondus (devis ou refus)
+        // ✅ FIX: Exclure les chantiers déjà répondus (devis ou refus)
         $qb = $em->createQueryBuilder();
         $qb->select('c')
             ->from(Chantier::class, 'c')
             ->where('c.estTermine = false')
             ->andWhere('NOT EXISTS (SELECT d FROM App\Entity\DevisEntrepreneur d WHERE d.chantier = c AND d.entrepreneur = :entrepreneur)')
-            ->setParameter('entrepreneur', $entrepreneur);
+            ->setParameter('entrepreneur', $entrepreneur)
+            ->orderBy('c.dateCreation', 'DESC');
         $chantiers = $qb->getQuery()->getResult();
 
         return $this->render('entrepreneur/index.html.twig', [
@@ -48,12 +49,25 @@ final class EntrepreneurController extends AbstractController
         Request $request,
         EntityManagerInterface $em
     ): Response {
+        // ✅ FIX: Vérifier que l'entrepreneur n'a pas déjà répondu
+        $entrepreneur = $this->getUser()->getEntrepreneur();
+        $existant = $em->getRepository(DevisEntrepreneur::class)->findOneBy([
+            'chantier' => $chantier,
+            'entrepreneur' => $entrepreneur,
+        ]);
+
+        if ($existant) {
+            $this->addFlash('warning', 'Vous avez déjà soumis une réponse à ce chantier.');
+            return $this->redirectToRoute('app_entrepreneur_dashboard');
+        }
+
         $devis = new DevisEntrepreneur();
         $devis->setChantier($chantier);
-        $devis->setEntrepreneur($this->getUser()->getEntrepreneur());
+        $devis->setEntrepreneur($entrepreneur);
         $devis->setInspecteur($chantier->getInspecteur());
         $devis->setDateProposition(new \DateTime());
         $devis->setEstValide(false);
+        $devis->setEstRefuse(false);
 
         $form = $this->createForm(DevisEntrepreneurType::class, $devis);
         $form->handleRequest($request);
@@ -61,15 +75,19 @@ final class EntrepreneurController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($devis);
             $em->flush();
-            // Récupérer l'email de l'inspecteur
-            $inspecteurEmail = $chantier->getInspecteur()->getEmailI(); // adapte selon ton entité Inspecteur
 
+            // ✅ FIX: Récupérer l'email de l'inspecteur correctement
+            $inspecteurEmail = $chantier->getInspecteur()->getEmailI();
+            $entrepreneurNom = $entrepreneur->getNomE();
+
+            // Notifier l'inspecteur
             $this->notificationService->notifierInspecteurNouveauDevis(
                 $inspecteurEmail,
                 $chantier->getIdChantier(),
-                $this->getUser()->getEntrepreneur()->getNomE()
+                $entrepreneurNom
             );
 
+            // Notifier l'entrepreneur
             $this->notificationService->notifierSoumissionDevis(
                 $this->getUser()->getEmail(),
                 $chantier->getIdChantier()
@@ -90,7 +108,7 @@ final class EntrepreneurController extends AbstractController
     {
         $devisType = $chantier->getDevisType();
         if (!$devisType) {
-            throw $this->createNotFoundException('Aucun devis type pour ce chantier.');
+            throw $this->createNotFoundException('Aucun devis type n\'est disponible pour ce chantier.');
         }
         return $this->render('entrepreneur/devis_type.html.twig', [
             'chantier' => $chantier,
@@ -112,19 +130,23 @@ final class EntrepreneurController extends AbstractController
         ]);
     }
 
-    // Méthode refuserChantier CORRIGÉE :
     #[Route('/chantier/{chantier}/refuser', name: 'app_entrepreneur_refuser')]
     public function refuserChantier(Chantier $chantier, EntityManagerInterface $em): Response
     {
         $entrepreneur = $this->getUser()->getEntrepreneur();
+
+        // ✅ FIX: Vérifier qu'on n'a pas déjà répondu
         $existant = $em->getRepository(DevisEntrepreneur::class)->findOneBy([
             'chantier' => $chantier,
             'entrepreneur' => $entrepreneur,
         ]);
+
         if ($existant) {
             $this->addFlash('warning', 'Vous avez déjà répondu à ce chantier.');
             return $this->redirectToRoute('app_entrepreneur_dashboard');
         }
+
+        // Créer un enregistrement de refus
         $refus = new DevisEntrepreneur();
         $refus->setChantier($chantier);
         $refus->setEntrepreneur($entrepreneur);
@@ -135,11 +157,11 @@ final class EntrepreneurController extends AbstractController
         $em->persist($refus);
         $em->flush();
 
-        // ✅ BUG FIX 5 : Notifier l'inspecteur du refus
+        // ✅ FIX: Notifier l'inspecteur du refus (cette méthode existe dans NotificationService)
         $this->notificationService->notifierRefusChantier(
             $chantier->getInspecteur()->getEmailI(),
             $chantier->getIdChantier(),
-            $this->getUser()->getEntrepreneur()->getNomE()
+            $entrepreneur->getNomE()
         );
 
         $this->addFlash('success', 'Vous avez refusé ce chantier. L\'inspecteur a été averti.');
@@ -154,7 +176,7 @@ final class EntrepreneurController extends AbstractController
         $user = $this->getUser();
         $allMessages = $messageRepo->findConversationsForUser($user);
 
-        // Grouper par chantier pour lister les conversations
+        // ✅ FIX: Grouper par chantier pour lister les conversations
         $conversations = [];
         foreach ($allMessages as $msg) {
             $chantierId = $msg->getChantier()->getIdChantier();
@@ -191,7 +213,7 @@ final class EntrepreneurController extends AbstractController
             throw $this->createNotFoundException('L\'inspecteur de ce chantier n\'a pas de compte utilisateur.');
         }
 
-        // Marquer les messages reçus comme lus
+        // ✅ FIX: Marquer les messages reçus comme lus
         $messages = $messageRepo->findConversation($user, $inspecteurUser, $chantier);
         foreach ($messages as $msg) {
             if ($msg->getDestinataire() === $user && !$msg->isEstLu()) {
