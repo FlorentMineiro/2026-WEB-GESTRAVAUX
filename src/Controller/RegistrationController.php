@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Utilisateur;
 use App\Entity\Inspecteur;
 use App\Entity\Entrepreneur;
+use App\Entity\Proprietaire;
 use App\Form\RegistrationFormType;
 use App\Security\AppAuthenticator;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,9 +29,13 @@ class RegistrationController extends AbstractController
     ): Response {
         $user = new Utilisateur();
 
-        // Récupération du rôle dans l'URL pour pré-remplir le formulaire (?role=ROLE_ENTREPRENEUR)
+        // Récupération du rôle dans l'URL pour pré-remplir le formulaire (?role=ROLE_ENTREPRENEUR ou ?role=entrepreneur)
         $roleRequested = $request->query->get('role');
         if ($roleRequested) {
+            // ✅ Accepter les deux formats: 'proprietaire' ou 'ROLE_PROPRIETAIRE'
+            if (!str_starts_with($roleRequested, 'ROLE_')) {
+                $roleRequested = 'ROLE_' . strtoupper($roleRequested);
+            }
             $user->setRoles([$roleRequested]);
         }
 
@@ -69,6 +74,15 @@ class RegistrationController extends AbstractController
                 $entrepreneur->setVilleE($form->get('ville')->getData());
                 $entrepreneur->setUtilisateur($user);
                 $entityManager->persist($entrepreneur);
+            } elseif (in_array('ROLE_PROPRIETAIRE', $roles)) {
+                // ✅ NOUVEAU: Créer le profil Propriétaire
+                $proprietaire = new Proprietaire();
+                $proprietaire->setEmailP($email);
+                $proprietaire->setNomP($form->get('nomI')->getData());
+                $proprietaire->setPrenomP($form->get('prenomI')->getData());
+                $proprietaire->setTelP((int) $form->get('telI')->getData());
+                $proprietaire->setUtilisateur($user);
+                $entityManager->persist($proprietaire);
             }
 
             $entityManager->flush();
