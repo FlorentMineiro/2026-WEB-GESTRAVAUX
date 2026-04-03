@@ -31,11 +31,11 @@
                 </div>
 
                 <h1 class="display-4 fw-bold text-dark mb-1">
-                    {% if role_requested == 'entrepreneur' %}
+                    {% if role_requested == 'ROLE_ENTREPRENEUR' or role_requested == 'entrepreneur' %}
                         ESPACE ENTREPRENEUR
-                    {% elseif role_requested == 'inspecteur' %}
+                    {% elseif role_requested == 'ROLE_INSPECTOR' or role_requested == 'inspecteur' %}
                         ESPACE INSPECTEUR
-                    {% elseif role_requested == 'proprietaire' %}
+                    {% elseif role_requested == 'ROLE_PROPRIETAIRE' or role_requested == 'proprietaire' %}
                         ESPACE PROPRIÉTAIRE
                     {% else %}
                         IMMOSYNC

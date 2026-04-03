@@ -30,12 +30,16 @@
                 </div>
                 <h1 class="h2 fw-bold text-dark mb-1">IMMOSYNC <span class="text-primary">PRO</span></h1>
                 <p class="text-muted fw-medium">
-                    {% if role_requested == 'ROLE_ENTREPRENEUR' %}
-                        Création de profil Entrepreneur
-                    {% elseif role_requested == 'ROLE_INSPECTOR' %}
-                        Création de profil Inspecteur
-                    {% elseif role_requested == 'ROLE_PROPRIETAIRE' %}
-                        Création de profil Propriétaire
+                    {% if role_requested and role_requested starts with 'ROLE_' %}
+                        {% if role_requested == 'ROLE_ENTREPRENEUR' %}
+                            Création de profil Entrepreneur
+                        {% elseif role_requested == 'ROLE_INSPECTOR' %}
+                            Création de profil Inspecteur
+                        {% elseif role_requested == 'ROLE_PROPRIETAIRE' %}
+                            Création de profil Propriétaire
+                        {% else %}
+                            Création de profil professionnel
+                        {% endif %}
                     {% else %}
                         Création de profil professionnel
                     {% endif %}
