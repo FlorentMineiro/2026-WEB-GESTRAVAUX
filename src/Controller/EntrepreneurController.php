@@ -254,4 +254,48 @@ final class EntrepreneurController extends AbstractController
             'interlocuteur' => $inspecteurUser,
         ]);
     }
+    // Ajouter cette méthode au EntrepreneurController
+// (après la méthode voirDevisType)
+
+    #[Route('/chantier/{chantier}/envoyer-message', name: 'app_entrepreneur_envoyer_message', methods: ['POST'])]
+    public function envoyerMessage(
+        Chantier $chantier,
+        Request $request,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        $inspecteurUser = $chantier->getInspecteur()->getUtilisateur();
+
+        if (!$inspecteurUser) {
+            throw $this->createNotFoundException('L\'inspecteur n\'a pas de compte utilisateur.');
+        }
+
+        $message = $request->request->get('message');
+
+        if (!$message || trim($message) === '') {
+            $this->addFlash('error', 'Le message ne peut pas être vide.');
+            return $this->redirectToRoute('app_entrepreneur_repondre', ['chantier' => $chantier->getIdChantier()]);
+        }
+
+        // Créer l'entité Message
+        $newMessage = new Message();
+        $newMessage->setExpediteur($user);
+        $newMessage->setDestinataire($inspecteurUser);
+        $newMessage->setChantier($chantier);
+        $newMessage->setContenu($message); // Assurez-vous que Message a un champ contenu/texte
+        $newMessage->setDateEnvoi(new \DateTime());
+
+        $em->persist($newMessage);
+        $em->flush();
+
+        // Notification
+        $this->notificationService->notifierNouveauMessage(
+            $inspecteurUser->getEmail(),
+            $user->getEmail(),
+            $chantier->getIdChantier()
+        );
+
+        $this->addFlash('success', 'Votre message a été envoyé à l\'inspecteur.');
+        return $this->redirectToRoute('app_entrepreneur_repondre', ['chantier' => $chantier->getIdChantier()]);
+    }
 }
