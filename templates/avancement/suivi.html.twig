@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+{% block title %}Suivi d'avancement - Chantier #{{ chantier.idChantier }}{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_entrepreneur_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Suivi Chantier #{{ chantier.idChantier }}</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-4">Suivi d'avancement - {{ chantier.bien.adresseB }}</h1>
+
+        {% if avancementActuel %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Progression actuelle</div>
+                        <div class="card-body">
+                            <h3 class="text-center">{{ avancementActuel.pourcentage }}%</h3>
+                            <div class="progress" style="height: 30px;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: {{ avancementActuel.pourcentage }}%"
+                                     aria-valuenow="{{ avancementActuel.pourcentage }}"
+                                     aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                            <p class="mt-3">
+                                <strong>Statut:</strong>
+                                <span class="badge bg-{% if avancementActuel.statut == 'Terminé' %}success{% elif avancementActuel.statut == 'En cours' %}info{% else %}warning{% endif %}">
+                                    {{ avancementActuel.statut }}
+                                </span>
+                            </p>
+                            <p>
+                                <strong>Mise à jour:</strong> {{ avancementActuel.dateMiseAJour|date('d/m/Y H:i') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Actions</div>
+                        <div class="card-body">
+                            <a href="{{ path('app_avancement_update', {'chantier': chantier.idChantier}) }}"
+                               class="btn btn-primary w-100 mb-2">
+                                <i class="bi bi-arrow-repeat me-2"></i>Mettre à jour l'avancement
+                            </a>
+                            <a href="{{ path('app_avancement_photo', {'chantier': chantier.idChantier}) }}"
+                               class="btn btn-info w-100">
+                                <i class="bi bi-camera me-2"></i>Ajouter une photo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if avancementActuel.photos|length > 0 %}
+                <div class="card mt-4">
+                    <div class="card-header">Photos d'avancement</div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for photo in avancementActuel.photos %}
+                                <div class="col-md-4 mb-3">
+                                    <img src="{{ asset('uploads/photo_avancement/' ~ photo.nomFichier) }}"
+                                         class="img-fluid rounded" alt="Photo avancement">
+                                    {% if photo.description %}
+                                        <p class="mt-2 small">{{ photo.description }}</p>
+                                    {% endif %}
+                                    <small class="text-muted">{{ photo.dateUpload|date('d/m/Y H:i') }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                Aucun avancement enregistré pour ce chantier.
+                <a href="{{ path('app_avancement_update', {'chantier': chantier.idChantier}) }}" class="alert-link">
+                    Commencer à suivre l'avancement
+                </a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

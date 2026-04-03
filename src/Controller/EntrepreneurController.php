@@ -204,8 +204,10 @@ final class EntrepreneurController extends AbstractController
         $user = $this->getUser();
         $inspecteurUser = $chantier->getInspecteur()->getUtilisateur();
 
+        // ✅ FIX: Si pas de compte, afficher message au lieu de bloquer
         if (!$inspecteurUser) {
-            throw $this->createNotFoundException('L\'inspecteur de ce chantier n\'a pas de compte utilisateur.');
+            $this->addFlash('warning', 'L\'inspecteur de ce chantier n\'a pas encore de compte. La messagerie n\'est pas disponible.');
+            return $this->redirectToRoute('app_entrepreneur_dashboard');
         }
 
         $messages = $messageRepo->findConversation($user, $inspecteurUser, $chantier);
