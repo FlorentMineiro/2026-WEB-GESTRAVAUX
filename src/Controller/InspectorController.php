@@ -3,9 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\Documents;
+use App\Entity\Message;
 use App\Form\DocumentType;
+use App\Form\MessageType;
 use App\Repository\ChantierRepository;
 use App\Repository\InspecteurRepository;
+use App\Repository\MessageRepository;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,6 +19,9 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 
 class InspectorController extends AbstractController
 {
+    public function __construct(
+        private NotificationService $notificationService
+    ) {}
     #[Route('/inspector', name: 'app_inspector')]
     public function indexInspcteur(ChantierRepository $chantierRepo, InspecteurRepository $inspecteurRepo): Response
     {
@@ -170,5 +177,110 @@ class InspectorController extends AbstractController
 
         // Redirection vers la page de détails (vérifie que le nom de la route est bien 'app_inspector_details')
         return $this->redirectToRoute('app_inspector_details', ['id' => $id]);
+    }
+
+    // ===== MESSAGERIE =====
+
+    #[Route('/inspector/messagerie', name: 'app_inspector_messagerie')]
+    public function messagerie(MessageRepository $messageRepo): Response
+    {
+        $user = $this->getUser();
+        $allMessages = $messageRepo->findConversationsForUser($user);
+
+        $conversations = [];
+        foreach ($allMessages as $msg) {
+            $chantierId = $msg->getChantier()->getIdChantier();
+            if (!isset($conversations[$chantierId])) {
+                $interlocuteur = ($msg->getExpediteur() === $user) ? $msg->getDestinataire() : $msg->getExpediteur();
+                $conversations[$chantierId] = [
+                    'chantier' => $msg->getChantier(),
+                    'interlocuteur' => $interlocuteur,
+                    'dernierMessage' => $msg,
+                    'nonLus' => 0,
+                ];
+            }
+            if ($msg->getDestinataire() === $user && !$msg->isEstLu()) {
+                $conversations[$chantierId]['nonLus']++;
+            }
+        }
+
+        return $this->render('inspector/messagerie.html.twig', [
+            'conversations' => $conversations,
+        ]);
+    }
+
+    #[Route('/inspector/messagerie/chantier/{id}', name: 'app_inspector_messagerie_conversation')]
+    public function conversationInspecteur(
+        int $id,
+        Request $request,
+        ChantierRepository $chantierRepo,
+        MessageRepository $messageRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        $chantier = $chantierRepo->find($id);
+
+        if (!$chantier) {
+            throw $this->createNotFoundException('Chantier introuvable.');
+        }
+
+        // Trouver l'entrepreneur interlocuteur
+        $entrepreneurUser = null;
+        foreach ($chantier->getDevisEntrepreneurs() as $devis) {
+            $eu = $devis->getEntrepreneur()->getUtilisateur();
+            if ($eu) { $entrepreneurUser = $eu; break; }
+        }
+
+        if (!$entrepreneurUser) {
+            $existingMessages = $messageRepo->findConversationsForUser($user);
+            foreach ($existingMessages as $msg) {
+                if ($msg->getChantier()->getIdChantier() === $id) {
+                    $entrepreneurUser = ($msg->getExpediteur() === $user) ? $msg->getDestinataire() : $msg->getExpediteur();
+                    break;
+                }
+            }
+        }
+
+        if (!$entrepreneurUser) {
+            throw $this->createNotFoundException('Aucun entrepreneur associé à ce chantier.');
+        }
+
+        // Marquer les messages reçus comme lus
+        $messages = $messageRepo->findConversation($user, $entrepreneurUser, $chantier);
+        foreach ($messages as $msg) {
+            if ($msg->getDestinataire() === $user && !$msg->isEstLu()) {
+                $msg->setEstLu(true);
+            }
+        }
+        $em->flush();
+
+        // Formulaire d'envoi
+        $newMessage = new Message();
+        $form = $this->createForm(MessageType::class, $newMessage);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $newMessage->setExpediteur($user);
+            $newMessage->setDestinataire($entrepreneurUser);
+            $newMessage->setChantier($chantier);
+            $newMessage->setDateEnvoi(new \DateTime());
+            $em->persist($newMessage);
+            $em->flush();
+
+            $this->notificationService->notifierNouveauMessage(
+                $entrepreneurUser->getEmail(),
+                $user->getEmail(),
+                $chantier->getIdChantier()
+            );
+
+            return $this->redirectToRoute('app_inspector_messagerie_conversation', ['id' => $id]);
+        }
+
+        return $this->render('inspector/conversation.html.twig', [
+            'chantier' => $chantier,
+            'messages' => $messages,
+            'form' => $form->createView(),
+            'interlocuteur' => $entrepreneurUser,
+        ]);
     }
 }

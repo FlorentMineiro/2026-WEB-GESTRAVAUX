@@ -53,4 +53,16 @@
             </div>
         </div>
     </div>
+    <div class="card mt-3">
+        <div class="card-header">Contacter l'inspecteur</div>
+        <div class="card-body">
+            <form method="post" action="{{ path('app_entrepreneur_envoyer_message', {'chantier': chantier.idChantier}) }}">
+                <div class="mb-2">
+                    <label class="form-label">Votre message</label>
+                    <textarea name="message" class="form-control" rows="3" placeholder="Question sur le chantier..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Envoyer</button>
+            </form>
+        </div>
+    </div>
 {% endblock %}

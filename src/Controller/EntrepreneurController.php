@@ -4,7 +4,10 @@ namespace App\Controller;
 
 use App\Entity\Chantier;
 use App\Entity\DevisEntrepreneur;
+use App\Entity\Message;
 use App\Form\DevisEntrepreneurType;
+use App\Form\MessageType;
+use App\Repository\MessageRepository;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -58,6 +61,14 @@ final class EntrepreneurController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($devis);
             $em->flush();
+            // Récupérer l'email de l'inspecteur
+            $inspecteurEmail = $chantier->getInspecteur()->getEmailI(); // adapte selon ton entité Inspecteur
+
+            $this->notificationService->notifierInspecteurNouveauDevis(
+                $inspecteurEmail,
+                $chantier->getIdChantier(),
+                $this->getUser()->getEntrepreneur()->getNomE()
+            );
 
             $this->notificationService->notifierSoumissionDevis(
                 $this->getUser()->getEmail(),
@@ -116,7 +127,7 @@ final class EntrepreneurController extends AbstractController
         $refus = new DevisEntrepreneur();
         $refus->setChantier($chantier);
         $refus->setEntrepreneur($entrepreneur);
-        $refus->setInspecteur($chantier->getInspecteur()); // ← LIGNE AJOUTÉE
+        $refus->setInspecteur($chantier->getInspecteur());
         $refus->setEstRefuse(true);
         $refus->setEstValide(false);
         $refus->setDateProposition(new \DateTime());
@@ -125,5 +136,92 @@ final class EntrepreneurController extends AbstractController
 
         $this->addFlash('success', 'Vous avez refusé ce chantier.');
         return $this->redirectToRoute('app_entrepreneur_dashboard');
+    }
+
+    // ===== MESSAGERIE =====
+
+    #[Route('/messagerie', name: 'app_entrepreneur_messagerie')]
+    public function messagerie(MessageRepository $messageRepo): Response
+    {
+        $user = $this->getUser();
+        $allMessages = $messageRepo->findConversationsForUser($user);
+
+        // Grouper par chantier pour lister les conversations
+        $conversations = [];
+        foreach ($allMessages as $msg) {
+            $chantierId = $msg->getChantier()->getIdChantier();
+            if (!isset($conversations[$chantierId])) {
+                $interlocuteur = ($msg->getExpediteur() === $user) ? $msg->getDestinataire() : $msg->getExpediteur();
+                $conversations[$chantierId] = [
+                    'chantier' => $msg->getChantier(),
+                    'interlocuteur' => $interlocuteur,
+                    'dernierMessage' => $msg,
+                    'nonLus' => 0,
+                ];
+            }
+            if ($msg->getDestinataire() === $user && !$msg->isEstLu()) {
+                $conversations[$chantierId]['nonLus']++;
+            }
+        }
+
+        return $this->render('entrepreneur/messagerie.html.twig', [
+            'conversations' => $conversations,
+        ]);
+    }
+
+    #[Route('/messagerie/chantier/{chantier}', name: 'app_entrepreneur_messagerie_conversation')]
+    public function conversation(
+        Chantier $chantier,
+        Request $request,
+        MessageRepository $messageRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        $inspecteurUser = $chantier->getInspecteur()->getUtilisateur();
+
+        if (!$inspecteurUser) {
+            throw $this->createNotFoundException('L\'inspecteur de ce chantier n\'a pas de compte utilisateur.');
+        }
+
+        // Marquer les messages reçus comme lus
+        $messages = $messageRepo->findConversation($user, $inspecteurUser, $chantier);
+        foreach ($messages as $msg) {
+            if ($msg->getDestinataire() === $user && !$msg->isEstLu()) {
+                $msg->setEstLu(true);
+            }
+        }
+        $em->flush();
+
+        // Formulaire d'envoi
+        $newMessage = new Message();
+        $form = $this->createForm(MessageType::class, $newMessage);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $newMessage->setExpediteur($user);
+            $newMessage->setDestinataire($inspecteurUser);
+            $newMessage->setChantier($chantier);
+            $newMessage->setDateEnvoi(new \DateTime());
+            $em->persist($newMessage);
+            $em->flush();
+
+            // Notification email
+            $this->notificationService->notifierNouveauMessage(
+                $inspecteurUser->getEmail(),
+                $user->getEmail(),
+                $chantier->getIdChantier()
+            );
+
+            return $this->redirectToRoute('app_entrepreneur_messagerie_conversation', [
+                'chantier' => $chantier->getIdChantier(),
+            ]);
+        }
+
+        return $this->render('entrepreneur/conversation.html.twig', [
+            'chantier' => $chantier,
+            'messages' => $messages,
+            'form' => $form->createView(),
+            'interlocuteur' => $inspecteurUser,
+        ]);
     }
 }

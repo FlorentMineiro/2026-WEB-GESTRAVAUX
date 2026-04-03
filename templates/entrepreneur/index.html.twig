@@ -40,6 +40,10 @@
                                    class="btn btn-outline-info btn-sm">
                                     Voir le devis type
                                 </a>
+                                <a href="{{ path('app_entrepreneur_messagerie_conversation', {'chantier': chantier.idChantier}) }}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-chat-left-text me-1"></i>Contacter l'inspecteur
+                                </a>
                                 <a href="{{ path('app_entrepreneur_refuser', {'chantier': chantier.idChantier}) }}"
                                    class="btn btn-outline-danger btn-sm"
                                    onclick="return confirm('Êtes-vous sûr de vouloir refuser ce chantier ?')">
@@ -56,10 +60,13 @@
             {% endfor %}
         </div>
 
-        <!-- Lien vers Mes propositions -->
-        <div class="mt-4 text-center">
+        <!-- Liens de navigation -->
+        <div class="mt-4 text-center d-flex justify-content-center gap-3">
             <a href="{{ path('app_entrepreneur_mes_propositions') }}" class="btn btn-outline-info">
-                Mes propositions
+                <i class="bi bi-file-earmark-text me-1"></i>Mes propositions
+            </a>
+            <a href="{{ path('app_entrepreneur_messagerie') }}" class="btn btn-outline-primary">
+                <i class="bi bi-chat-dots me-1"></i>Messagerie
             </a>
         </div>
     </div>
