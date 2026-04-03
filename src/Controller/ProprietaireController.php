@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Chantier;
 use App\Repository\AvancementChantierRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
