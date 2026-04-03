@@ -112,6 +112,7 @@ final class EntrepreneurController extends AbstractController
         ]);
     }
 
+    // Méthode refuserChantier CORRIGÉE :
     #[Route('/chantier/{chantier}/refuser', name: 'app_entrepreneur_refuser')]
     public function refuserChantier(Chantier $chantier, EntityManagerInterface $em): Response
     {
@@ -134,7 +135,14 @@ final class EntrepreneurController extends AbstractController
         $em->persist($refus);
         $em->flush();
 
-        $this->addFlash('success', 'Vous avez refusé ce chantier.');
+        // ✅ BUG FIX 5 : Notifier l'inspecteur du refus
+        $this->notificationService->notifierRefusChantier(
+            $chantier->getInspecteur()->getEmailI(),
+            $chantier->getIdChantier(),
+            $this->getUser()->getEntrepreneur()->getNomE()
+        );
+
+        $this->addFlash('success', 'Vous avez refusé ce chantier. L\'inspecteur a été averti.');
         return $this->redirectToRoute('app_entrepreneur_dashboard');
     }
 

@@ -89,4 +89,21 @@ class NotificationService
             );
         $this->mailer->send($email);
     }
+    // Ajouter cette nouvelle méthode :
+    /**
+     * Notification à l'inspecteur : un entrepreneur refuse un chantier
+     */
+    public function notifierRefusChantier(string $inspecteurEmail, int $chantierId, string $entrepreneurNom): void
+    {
+        $lien = $this->urlGenerator->generate('app_gestionnaire_chantier', ['id' => $chantierId], UrlGeneratorInterface::ABSOLUTE_URL);
+        $email = (new Email())
+            ->from('no-reply@immosync.fr')
+            ->to($inspecteurEmail)
+            ->subject('Refus de chantier - Chantier #' . $chantierId)
+            ->html("
+            <p>L'entrepreneur <strong>$entrepreneurNom</strong> a refusé le chantier n°$chantierId.</p>
+            <p>Connectez-vous pour affecter ce chantier à un autre entrepreneur : <a href='$lien'>Voir le chantier</a></p>
+        ");
+        $this->mailer->send($email);
+    }
 }

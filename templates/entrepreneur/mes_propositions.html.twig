@@ -5,29 +5,36 @@
         <h1>Mes devis soumis</h1>
         <table class="table table-striped">
             <thead>
-            <tr><th>Chantier</th><th>Date proposition</th><th>Montant</th><th>Statut</th><th>PDF</th></tr>
+            <tr><th>Chantier</th><th>Date proposition</th><th>Montant</th><th>Statut</th><th>Refusé</th><th>PDF</th></tr>
             </thead>
             <tbody>
             {% for d in devis %}
                 <tr>
                     <td>Chantier #{{ d.chantier.idChantier }}<br>{{ d.chantier.bien.adresse }}</td>
-                    <td>{{ d.dateProposition|date('d/m/Y') }}</td>
-                    <td>{{ d.montantTotal }} €</td>
+                    <td>{{ d.date_proposition|date('d/m/Y') }}</td>
+                    <td>{{ d.montant_total }} €</td>
                     <td>
                         {% if d.estValide %}
                             <span class="badge bg-success">Validé</span>
+                        {% elseif d.estRefuse %}
+                            <span class="badge bg-danger">Refusé</span>
                         {% else %}
                             <span class="badge bg-warning">En attente</span>
                         {% endif %}
                     </td>
                     <td>
-                        {% if d.nomFichierDevis %}
-                            <a href="{{ asset('uploads/devis/' ~ d.nomFichierDevis) }}" target="_blank">Voir PDF</a>
+                        {% if d.estRefuse %}
+                            <small class="text-muted">Refusé le {{ d.date_proposition|date('d/m/Y') }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if d.nomFichierDevis and not d.estRefuse %}
+                            <a href="{{ asset('uploads/devis/' ~ d.nomFichierDevis) }}" target="_blank" class="btn btn-sm btn-info">Voir PDF</a>
                         {% endif %}
                     </td>
                 </tr>
             {% else %}
-                <tr><td colspan="5">Aucune proposition envoyée.</td></tr>
+                <tr><td colspan="6">Aucune proposition envoyée.</td></tr>
             {% endfor %}
             </tbody>
         </table>
