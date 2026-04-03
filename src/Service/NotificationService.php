@@ -30,7 +30,7 @@ class NotificationService
      */
     public function notifierInspecteurNouveauDevis(string $inspecteurEmail, int $chantierId, string $entrepreneurNom): void
     {
-        $lien = $this->urlGenerator->generate('app_gestionnaire_chantier', ['id' => $chantierId], UrlGeneratorInterface::ABSOLUTE_URL);
+        $lien = $this->urlGenerator->generate('app_inspector_details', ['id' => $chantierId], UrlGeneratorInterface::ABSOLUTE_URL);
         $email = (new Email())
             ->from('no-reply@immosync.fr')
             ->to($inspecteurEmail)
@@ -95,7 +95,7 @@ class NotificationService
      */
     public function notifierRefusChantier(string $inspecteurEmail, int $chantierId, string $entrepreneurNom): void
     {
-        $lien = $this->urlGenerator->generate('app_gestionnaire_chantier', ['id' => $chantierId], UrlGeneratorInterface::ABSOLUTE_URL);
+        $lien = $this->urlGenerator->generate('app_inspector_details', ['id' => $chantierId], UrlGeneratorInterface::ABSOLUTE_URL);
         $email = (new Email())
             ->from('no-reply@immosync.fr')
             ->to($inspecteurEmail)

@@ -48,6 +48,13 @@ security:
         # Protection de l'Espace Entrepreneur (Fonctionnalité 4)
         - { path: ^/entrepreneur, roles: ROLE_ENTREPRENEUR }
 
+        # Protection de l'Espace Propriétaire
+        - { path: ^/proprietaire, roles: ROLE_PROPRIETAIRE }
+
+        # Protection des routes avancement et réception
+        - { path: ^/avancement, roles: [ROLE_ENTREPRENEUR, ROLE_INSPECTOR] }
+        - { path: ^/reception, roles: ROLE_INSPECTOR }
+
 # Configuration spécifique pour l'environnement de test (accélère l'exécution)
 when@test:
     security:

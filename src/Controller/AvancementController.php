@@ -91,7 +91,7 @@ final class AvancementController extends AbstractController
     }
 
     #[Route('/dashboard', name: 'app_avancement_dashboard')]
-    #[IsGranted('ROLE_INSPECTEUR')]
+    #[IsGranted('ROLE_INSPECTOR')]
     public function dashboard(AvancementChantierRepository $repo): Response
     {
         $user = $this->getUser();

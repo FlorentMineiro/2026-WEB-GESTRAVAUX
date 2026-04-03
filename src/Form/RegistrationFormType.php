@@ -28,6 +28,7 @@ class RegistrationFormType extends AbstractType
                 'choices'  => [
                     'Inspecteur' => 'ROLE_INSPECTOR',
                     'Entrepreneur' => 'ROLE_ENTREPRENEUR',
+                    'Propriétaire' => 'ROLE_PROPRIETAIRE',
                 ],
                 'multiple' => false,      // Un seul choix
                 'expanded' => true,       // Boutons radio
