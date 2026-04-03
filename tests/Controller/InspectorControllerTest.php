@@ -11,6 +11,7 @@ final class InspectorControllerTest extends WebTestCase
         $client = static::createClient();
         $client->request('GET', '/inspector');
 
-        self::assertResponseIsSuccessful();
+        // Route protégée : redirige vers /login si non authentifié
+        self::assertResponseRedirects('/login');
     }
 }

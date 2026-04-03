@@ -59,7 +59,7 @@ class RegistrationFormType extends AbstractType
                 'label' => false,
                 'constraints' => [
                     new NotBlank(),
-                    new Length(['min' => 6]),
+                    new Length(min: 6),
                 ],
                 'attr' => ['class' => 'form-control-custom', 'placeholder' => 'Minimum 6 caractères']
             ])

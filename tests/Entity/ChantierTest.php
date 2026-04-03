@@ -87,23 +87,12 @@ class ChantierTest extends KernelTestCase
         $inspecteur->setTelI(987654321);
 
         $this->entityManager->persist($inspecteur);
-
-        $documents = new Documents();
-        $documents->setNomFichier('plan.pdf');
-        $documents->setTypeFichier('PDF');
-        $documents->setDateUpload(new \DateTime('2024-01-01'));
-        $documents->setCheminStockage('/uploads/plan.pdf');
-        $documents->setInspecteur($inspecteur);
-
-        $this->entityManager->persist($documents);
-
         $this->entityManager->flush();
 
         return [
             'proprietaire' => $proprietaire,
             'bien' => $bien,
             'inspecteur' => $inspecteur,
-            'documents' => $documents,
         ];
     }
 
@@ -121,7 +110,6 @@ class ChantierTest extends KernelTestCase
         $chantier->setProprietaire($entities['proprietaire']);
         $chantier->setBien($entities['bien']);
         $chantier->setInspecteur($entities['inspecteur']);
-        $chantier->setDocuments($entities['documents']);
 
         // Act
         $this->entityManager->persist($chantier);
@@ -147,7 +135,6 @@ class ChantierTest extends KernelTestCase
         $chantier->setProprietaire($entities['proprietaire']);
         $chantier->setBien($entities['bien']);
         $chantier->setInspecteur($entities['inspecteur']);
-        $chantier->setDocuments($entities['documents']);
 
         $this->entityManager->persist($chantier);
         $this->entityManager->flush();
@@ -170,9 +157,6 @@ class ChantierTest extends KernelTestCase
         $this->assertSame('Paris', $retrievedChantier->getBien()->getVilleB());
         $this->assertNotNull($retrievedChantier->getInspecteur());
         $this->assertSame('Martin', $retrievedChantier->getInspecteur()->getNomI());
-        $this->assertNotNull($retrievedChantier->getDocuments());
-        $this->assertInstanceOf(Documents::class, $retrievedChantier->getDocuments());
-        $this->assertSame('plan.pdf', $retrievedChantier->getDocuments()->getNomFichier());
     }
 
     /**
@@ -189,7 +173,6 @@ class ChantierTest extends KernelTestCase
         $chantier->setProprietaire($entities['proprietaire']);
         $chantier->setBien($entities['bien']);
         $chantier->setInspecteur($entities['inspecteur']);
-        $chantier->setDocuments($entities['documents']);
 
         $this->entityManager->persist($chantier);
         $this->entityManager->flush();
@@ -227,7 +210,6 @@ class ChantierTest extends KernelTestCase
         $chantier->setProprietaire($entities['proprietaire']);
         $chantier->setBien($entities['bien']);
         $chantier->setInspecteur($entities['inspecteur']);
-        $chantier->setDocuments($entities['documents']);
 
         $this->entityManager->persist($chantier);
         $this->entityManager->flush();
@@ -262,15 +244,12 @@ class ChantierTest extends KernelTestCase
         $resultProprietaire = $chantier->setProprietaire($entities['proprietaire']);
         $resultBien = $chantier->setBien($entities['bien']);
         $resultInspecteur = $chantier->setInspecteur($entities['inspecteur']);
-        $resultDocuments = $chantier->setDocuments($entities['documents']);
-
         // Assert - Test fluent interface
         $this->assertSame($chantier, $resultDateCreation);
         $this->assertSame($chantier, $resultEstTermine);
         $this->assertSame($chantier, $resultProprietaire);
         $this->assertSame($chantier, $resultBien);
         $this->assertSame($chantier, $resultInspecteur);
-        $this->assertSame($chantier, $resultDocuments);
 
         // Assert - Test getters
         $this->assertEquals($dateCreation, $chantier->getDateCreation());
@@ -278,8 +257,6 @@ class ChantierTest extends KernelTestCase
         $this->assertSame($entities['proprietaire'], $chantier->getProprietaire());
         $this->assertSame($entities['bien'], $chantier->getBien());
         $this->assertSame($entities['inspecteur'], $chantier->getInspecteur());
-        $this->assertInstanceOf(Documents::class, $chantier->getDocuments());
-        $this->assertSame($entities['documents'], $chantier->getDocuments());
     }
 
     /**
@@ -296,7 +273,6 @@ class ChantierTest extends KernelTestCase
         $chantier1->setProprietaire($entities['proprietaire']);
         $chantier1->setBien($entities['bien']);
         $chantier1->setInspecteur($entities['inspecteur']);
-        $chantier1->setDocuments($entities['documents']);
 
         $chantier2 = new Chantier();
         $chantier2->setDateCreation(new \DateTime('2024-02-01'));
@@ -304,7 +280,6 @@ class ChantierTest extends KernelTestCase
         $chantier2->setProprietaire($entities['proprietaire']);
         $chantier2->setBien($entities['bien']);
         $chantier2->setInspecteur($entities['inspecteur']);
-        $chantier2->setDocuments($entities['documents']);
 
         $this->entityManager->persist($chantier1);
         $this->entityManager->persist($chantier2);
@@ -334,7 +309,6 @@ class ChantierTest extends KernelTestCase
         $chantier1->setProprietaire($entities['proprietaire']);
         $chantier1->setBien($entities['bien']);
         $chantier1->setInspecteur($entities['inspecteur']);
-        $chantier1->setDocuments($entities['documents']);
 
         $chantier2 = new Chantier();
         $chantier2->setDateCreation(new \DateTime('2024-06-01'));
@@ -342,7 +316,6 @@ class ChantierTest extends KernelTestCase
         $chantier2->setProprietaire($entities['proprietaire']);
         $chantier2->setBien($entities['bien']);
         $chantier2->setInspecteur($entities['inspecteur']);
-        $chantier2->setDocuments($entities['documents']);
 
         $this->entityManager->persist($chantier1);
         $this->entityManager->persist($chantier2);

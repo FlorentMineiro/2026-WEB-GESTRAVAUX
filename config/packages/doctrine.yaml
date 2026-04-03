@@ -30,8 +30,10 @@ doctrine:
 when@test:
     doctrine:
         dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
-            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+            driver: pdo_sqlite
+            url: null
+            path: '%kernel.project_dir%/var/test.db'
+            override_url: true
 
 when@prod:
     doctrine:

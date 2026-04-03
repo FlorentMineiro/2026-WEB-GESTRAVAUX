@@ -118,7 +118,7 @@ class BienTest extends KernelTestCase
 
         // Assert
         $this->assertNotNull($retrievedBien);
-        $this->assertSame('120.00', $retrievedBien->getSurface());
+        $this->assertEquals(120.00, (float) $retrievedBien->getSurface());
         $this->assertSame('456 Avenue des Champs', $retrievedBien->getAdresseB());
         $this->assertSame('Lyon', $retrievedBien->getVilleB());
         $this->assertSame(69001, $retrievedBien->getCodePostalB());
@@ -166,7 +166,7 @@ class BienTest extends KernelTestCase
 
         // Assert
         $this->assertNotNull($updatedBien);
-        $this->assertSame('95.50', $updatedBien->getSurface());
+        $this->assertEquals(95.50, (float) $updatedBien->getSurface());
         $this->assertSame('Nice', $updatedBien->getVilleB());
         $this->assertSame(6000, $updatedBien->getCodePostalB());
         // Address should remain unchanged

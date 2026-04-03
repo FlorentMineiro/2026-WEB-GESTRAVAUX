@@ -11,6 +11,7 @@ final class EntrepreneurControllerTest extends WebTestCase
         $client = static::createClient();
         $client->request('GET', '/entrepreneur');
 
-        self::assertResponseIsSuccessful();
+        // Route protégée : redirige vers /login si non authentifié
+        self::assertResponseRedirects('/login');
     }
 }
