@@ -27,7 +27,7 @@ class BienRepository extends ServiceEntityRepository
 //            ->orderBy('b.id', 'ASC')
 //            ->setMaxResults(10)
 //            ->getQuery()
-//            ->getResult()
+  //      ->getResult()
 //        ;
 //    }
 

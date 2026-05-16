@@ -1,34 +1,61 @@
+{# Hérite du layout principal — toutes les balises HTML communes (nav, footer) viennent de base.html.twig #}
 {% extends 'base.html.twig' %}
+
+{# Définit le titre de l'onglet du navigateur #}
 {% block title %}Suivi d'avancement - Inspecteur{% endblock %}
 
 {% block body %}
     <div class="container mt-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1><i class="bi bi-bar-chart-line me-2"></i>Suivi d'avancement des chantiers</h1>
+            {# Lien de retour vers le dashboard principal de l'inspecteur — path() génère l'URL à partir du nom de route #}
             <a href="{{ path('app_inspector') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left"></i> Retour
             </a>
         </div>
 
+        {# Vérifie que la liste des avancements n'est pas vide avant d'afficher le contenu #}
         {% if avancements|length > 0 %}
             <div class="row">
+                {# Boucle sur chaque avancement envoyé par AvancementController::dashboard() #}
                 {% for avancement in avancements %}
                     <div class="col-md-6 mb-4">
                         <div class="card h-100 shadow-sm">
                             <div class="card-header bg-light d-flex justify-content-between">
-                                <h5 class="mb-0">Chantier #{{ avancement.chantier.idChantier }}</h5>
+
+                                {# PRIORITÉ VISUELLE — à ajouter ici #}
+                                {# Si le chantier a été créé depuis plus de 48h ET qu'il n'a aucune photo
+                                   on affiche le titre en rouge gras avec une icône d'avertissement #}
+                                {% if date() > date(avancement.chantier.dateCreation)|date_modify('+48 hours')
+                                    and avancement.photos|length == 0 %}
+                                    <h5 class="mb-0 text-danger fw-bold">
+                                        ⚠️ Chantier #{{ avancement.chantier.idChantier }}
+                                    </h5>
+                                {% else %}
+                                    <h5 class="mb-0">
+                                        Chantier #{{ avancement.chantier.idChantier }}
+                                    </h5>
+                                {% endif %}
+
+                                {# Badge de statut — change de couleur selon la valeur du statut
+                                   Terminé → vert, En cours → bleu, autre → orange #}
                                 <span class="badge bg-{% if avancement.statut == 'Terminé' %}success{% elseif avancement.statut == 'En cours' %}info{% else %}warning{% endif %}">
                                     {{ avancement.statut }}
                                 </span>
                             </div>
                             <div class="card-body">
+                                {# Navigation dans les relations Doctrine :
+                                   avancement → chantier (ManyToOne) → bien (ManyToOne) → adresseB
+                                   avancement → entrepreneur (ManyToOne) → nomE / prenomE #}
                                 <p>
                                     <strong>Adresse :</strong> {{ avancement.chantier.bien.adresseB }}<br>
                                     <strong>Entrepreneur :</strong> {{ avancement.entrepreneur.nomE }} {{ avancement.entrepreneur.prenomE }}
                                 </p>
 
+                                {# Affichage du pourcentage d'avancement en chiffre et en barre de progression #}
                                 <h4 class="text-center">{{ avancement.pourcentage }}%</h4>
                                 <div class="progress mb-3" style="height: 25px;">
+                                    {# La largeur de la barre est dynamique grâce à style="width: X%" #}
                                     <div class="progress-bar" role="progressbar"
                                          style="width: {{ avancement.pourcentage }}%"
                                          aria-valuenow="{{ avancement.pourcentage }}"
@@ -37,15 +64,19 @@
                                     </div>
                                 </div>
 
+                                {# Affiche la description seulement si elle existe — nullable dans l'entité #}
                                 {% if avancement.description %}
                                     <p class="small text-muted">{{ avancement.description }}</p>
                                 {% endif %}
 
+                                {# Filtre date() de Twig — formate un objet DateTime en chaîne lisible #}
                                 <p class="small text-muted mb-0">
                                     <i class="bi bi-clock me-1"></i>Mis à jour : {{ avancement.dateMiseAJour|date('d/m/Y H:i') }}
                                 </p>
                             </div>
                             <div class="card-footer bg-transparent">
+                                {# path() avec paramètre — génère /reception/chantier/X/creer
+                                   Lance le processus de réception du chantier par l'inspecteur #}
                                 <a href="{{ path('app_reception_creer', {'chantier': avancement.chantier.idChantier}) }}"
                                    class="btn btn-sm btn-outline-success w-100">
                                     <i class="bi bi-check-circle me-1"></i>Lancer la réception
@@ -56,6 +87,7 @@
                 {% endfor %}
             </div>
         {% else %}
+            {# Message affiché si aucun avancement n'existe pour les chantiers de l'inspecteur #}
             <div class="alert alert-info">
                 <i class="bi bi-info-circle me-2"></i>Aucun avancement enregistré pour vos chantiers.
             </div>

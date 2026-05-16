@@ -41,48 +41,80 @@ final class EntrepreneurController extends AbstractController
             'chantiers' => $chantiers,
         ]);
     }
-
+    // Route accessible uniquement aux entrepreneurs — IsGranted au niveau de la classe
     #[Route('/chantier/{chantier}/repondre', name: 'app_entrepreneur_repondre')]
     public function repondre(
-        Chantier $chantier,
-        Request $request,
-        EntityManagerInterface $em
+        Chantier $chantier,      // ParamConverter Symfony — Doctrine récupère automatiquement le Chantier par son id dans l'URL
+        Request $request,         // Contient les données HTTP (GET, POST, fichiers)
+        EntityManagerInterface $em // Interface Doctrine pour persister et requêter en base
     ): Response {
+
+        // Récupère le profil Entrepreneur lié à l'utilisateur connecté
+        // getUser() retourne l'Utilisateur, getEntrepreneur() suit la relation OneToOne
         $entrepreneur = $this->getUser()->getEntrepreneur();
+
+        // Vérifie si un devis existe déjà pour ce couple chantier/entrepreneur
+        // Garantit l'intégrité des données — un seul devis par entrepreneur par chantier
         $existant = $em->getRepository(DevisEntrepreneur::class)->findOneBy([
             'chantier' => $chantier,
             'entrepreneur' => $entrepreneur,
         ]);
 
+        // Si un devis existe déjà — on bloque avant même de créer le formulaire
+        // addFlash() stocke un message en session affiché au prochain rendu Twig
+        // redirectToRoute() génère une réponse HTTP 302 vers le dashboard
         if ($existant) {
             $this->addFlash('warning', 'Vous avez déjà soumis une réponse à ce chantier.');
             return $this->redirectToRoute('app_entrepreneur_dashboard');
         }
 
+        // ICI — on ajouterait la vérification de catégorie :
+        // Récupérer la catégorie de l'entrepreneur
+        // Parcourir les DevisTypePrestation du chantier
+        // Vérifier qu'au moins une correspond à la catégorie de l'entrepreneur
+        // Si non → addFlash('warning', ...) + redirectToRoute(...)
+
+        // Instanciation d'un nouvel objet DevisEntrepreneur — pas encore en base
         $devis = new DevisEntrepreneur();
+
+        // Hydratation des relations obligatoires avant de passer au formulaire
+        // Ces champs ne sont pas dans le formulaire — le controller les remplit lui-même
         $devis->setChantier($chantier);
         $devis->setEntrepreneur($entrepreneur);
-        $devis->setInspecteur($chantier->getInspecteur());
-        $devis->setDateProposition(new \DateTime());
-        $devis->setEstValide(false);
+        $devis->setInspecteur($chantier->getInspecteur()); // suit la relation ManyToOne Chantier → Inspecteur
+        $devis->setDateProposition(new \DateTime());        // date du jour automatique
+        $devis->setEstValide(false);                        // en attente de validation par l'inspecteur
         $devis->setEstRefuse(false);
 
+        // Crée le formulaire Symfony lié à l'entité DevisEntrepreneur
+        // DevisEntrepreneurType définit les champs : montant, date, fichier PDF
         $form = $this->createForm(DevisEntrepreneurType::class, $devis);
+
+        // Analyse la requête HTTP — si POST, hydrate l'objet $devis avec les données soumises
         $form->handleRequest($request);
 
+        // isSubmitted() → le formulaire a été soumis (POST)
+        // isValid() → les contraintes de validation sont respectées (NotBlank, GreaterThan, etc.)
         if ($form->isSubmitted() && $form->isValid()) {
+
+            // persist() signale à Doctrine de suivre cet objet
+            // flush() exécute le INSERT SQL en base
             $em->persist($devis);
             $em->flush();
 
+            // Récupération des infos pour les notifications email
             $inspecteurEmail = $chantier->getInspecteur()->getEmailI();
             $entrepreneurNom = $entrepreneur->getNomE();
 
+            // NotificationService — service injecté dans le constructeur
+            // Envoie un email à l'inspecteur pour le prévenir d'un nouveau devis
             $this->notificationService->notifierInspecteurNouveauDevis(
                 $inspecteurEmail,
                 $chantier->getIdChantier(),
                 $entrepreneurNom
             );
 
+            // Envoie une confirmation à l'entrepreneur
             $this->notificationService->notifierSoumissionDevis(
                 $this->getUser()->getEmail(),
                 $chantier->getIdChantier()
@@ -92,6 +124,8 @@ final class EntrepreneurController extends AbstractController
             return $this->redirectToRoute('app_entrepreneur_dashboard');
         }
 
+        // Rendu du formulaire — si GET (premier affichage) ou POST invalide
+        // createView() convertit l'objet Form en objet affichable dans Twig
         return $this->render('entrepreneur/repondre.html.twig', [
             'chantier' => $chantier,
             'form' => $form->createView(),
@@ -159,7 +193,7 @@ final class EntrepreneurController extends AbstractController
             $chantier->getIdChantier(),
             $entrepreneur->getNomE()
         );
-
+        //addFlash() : avec redirection c'est plus souple — ça informe l'utilisateur avec un message et le redirige. C'est pour les cas où l'utilisateur a le droit d'être là mais tente une action impossible dans son contexte.
         $this->addFlash('success', 'Vous avez refusé ce chantier. L\'inspecteur a été averti.');
         return $this->redirectToRoute('app_entrepreneur_dashboard');
     }

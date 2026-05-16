@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -l src/Controller/ProprietaireController.php)",
+      "Bash(php -l src/Controller/ReceptionController.php)",
+      "Bash(grep -r \"use App\\\\\\\\\\\\Entity\\\\\\\\\\\\Chantier\" src/Controller/)",
+      "Bash(php -l src/Controller/EntrepreneurController.php)"
+    ]
+  }
+}
